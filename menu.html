@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="auth.css">
   <link rel="stylesheet" href="menu.css">
   <link rel="stylesheet" href="design-system.css">
+  <link rel="stylesheet" href="liquid.css">
+  <link rel="stylesheet" href="jabal-fix.css">
 </head>
 <body>
 
@@ -199,7 +201,6 @@
   <a href="#fish-section">FISH</a>
   <a href="#dessert-section">DESSERT</a>
   <a href="#drinks-section">DRINKS</a>
-  <a href="#snacks-section">SNACKS</a>
 </div>
 
 <!-- ============================= SEAFOOD ============================= -->
@@ -222,7 +223,7 @@
     <div class="product-info">
       <h2>Fried Crisp Chicken</h2>
       <p class="subtitle">Golden crispy chicken served with fresh herbs and house sauce.</p>
-      <h3 class="price">GH₵ 300</h3>
+      <h3 class="price">GH₵ 300.00</h3>
       <button class="cart-btn">Add to Cart</button>
     </div>
   </div>
@@ -238,7 +239,7 @@
     <div class="product-info">
       <h2>Crispy Chicken Strips</h2>
       <p class="subtitle">Juicy crispy strips with signature dipping sauce.</p>
-      <h3 class="price">GH₵ 250</h3>
+      <h3 class="price">GH₵ 250.00</h3>
       <button class="cart-btn">Add to Cart</button>
     </div>
   </div>
@@ -260,7 +261,7 @@
     <div class="product-info">
       <h2>Grilled Tilapia</h2>
       <p class="subtitle">Fresh tilapia with banku and pepper.</p>
-      <h3 class="price">GH₵ 250</h3>
+      <h3 class="price">GH₵ 250.00</h3>
       <button class="cart-btn">Add to Cart</button>
     </div>
   </div>
@@ -276,7 +277,7 @@
     <div class="product-info">
       <h2>Crispy Fish Salad</h2>
       <p class="subtitle">Fresh Thai-style fish salad with herbs.</p>
-      <h3 class="price">GH₵ 180</h3>
+      <h3 class="price">GH₵ 180.00</h3>
       <button class="cart-btn">Add to Cart</button>
     </div>
   </div>
@@ -298,7 +299,7 @@
     <div class="product-info">
       <h2>Chocolate Frappuccino</h2>
       <p class="subtitle">Chocolate frappuccino with whipped cream.</p>
-      <h3 class="price">GH₵ 400</h3>
+      <h3 class="price">GH₵ 400.00</h3>
       <button class="cart-btn">Add to Cart</button>
     </div>
   </div>
@@ -310,9 +311,6 @@
 <div class="product-wrapper" id="cat-dessert" style="display:none;"></div>
 
 
-<!-- ============================= SNACKS ============================= -->
-<div class="dessert" id="snacks-section" style="display:none;"><h2>SNACKS</h2></div>
-<div class="product-wrapper" id="cat-snacks" style="display:none;"></div>
 
 <!-- ============================= RICE ============================= -->
 <div class="dessert" id="rice-section" style="display:none;"><h2>RICE</h2></div>
@@ -407,7 +405,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var nameEl = card.querySelector("h2");
         if (nameEl && nameEl.textContent.trim() === builtinMap[id]) {
           var priceEl = card.querySelector(".price");
-          if (priceEl) priceEl.textContent = "GH₵ " + newPrice;
+          if (priceEl) priceEl.textContent = "GH₵ " + Number(newPrice).toFixed(2);
           card.dataset.price = newPrice;
         }
       });
@@ -451,5 +449,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+  <script src="jabal-fix.js"></script>
 </body>
 </html>

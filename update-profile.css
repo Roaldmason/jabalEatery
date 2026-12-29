@@ -18,7 +18,7 @@ body.dark .settings-back { background: #2a2a2a; color: #fecdd3; border-color: #3
 .profile-page { max-width: 640px; margin: 0 auto; padding: 26px 20px 70px; }
 .profile-title-row { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 20px; }
 .profile-title-row h1 {
-  margin: 0; font-size: 1.55rem; font-weight: 800; color: #7f1d1d;
+  margin: 0; font-size: 1.55rem; font-weight: 800; color: #b5122f;
   font-family: "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .02em;
 }
 body.dark .profile-title-row h1 { color: #fecdd3; }

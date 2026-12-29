@@ -7,7 +7,10 @@
   <link rel="icon" type="image/png" href="images/jabal-logo.png">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="contact.css">
+  <link rel="stylesheet" href="design-system.css">
   <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="liquid.css">
+  <link rel="stylesheet" href="jabal-fix.css">
 </head>
 <body>
   <header class="main-header">
@@ -38,34 +41,26 @@
     <div class="contact-card">
       <h2>Get In Touch :</h2>
       <div class="contact-info">
-        <div class="contact-item">
+        <a class="contact-item ci-mail" href="mailto:support@jabaleatery.com?subject=Jabal%20Eatery%20enquiry" title="Email us (opens Gmail / your mail app)">
           <span class="icon"><i class="fas fa-envelope"></i></span>
-          <div>
-            <strong>Email</strong>
-            <p>support@jabaleatery.com</p>
-          </div>
-        </div>
-        <div class="contact-item">
+          <div><strong>Email</strong><p>support@jabaleatery.com</p></div>
+          <span class="ci-open">Open <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+        </a>
+        <a class="contact-item ci-phone" href="tel:+233591622148" title="Call us (opens your phone app)">
           <span class="icon"><i class="fas fa-phone" id="phone"></i></span>
-          <div>
-            <strong>Phone</strong>
-            <p>+233 59 162 2148</p>
-          </div>
-        </div>
-        <div class="contact-item">
+          <div><strong>Phone</strong><p>+233 59 162 2148</p></div>
+          <span class="ci-open">Call <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+        </a>
+        <a class="contact-item ci-location" href="https://www.google.com/maps/search/?api=1&amp;query=Jabal+Eatery+East+Legon+Accra+Ghana" target="_blank" rel="noopener" title="See us on the map">
           <span class="icon"><i class="fas fa-map-marker-alt" id="location"></i></span>
-          <div>
-            <strong>Address</strong>
-            <p>East Legon,Accra, Ghana</p>
-          </div>
-        </div>
-        <div class="contact-item">
+          <div><strong>Address</strong><p>East Legon, Accra, Ghana</p></div>
+          <span class="ci-open">Map <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+        </a>
+        <a class="contact-item ci-whatsapp" href="https://wa.me/233554854447?text=Hello%20Jabal%20Eatery!" target="_blank" rel="noopener" title="Chat on WhatsApp">
           <span class="icon"><i class="fab fa-whatsapp" id="whatsapp"></i></span>
-          <div>
-            <strong>WhatsApp</strong>
-            <p>+233 55 485 4447</p>
-          </div>
-        </div>
+          <div><strong>WhatsApp</strong><p>+233 55 485 4447</p></div>
+          <span class="ci-open">Chat <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+        </a>
       </div>
     </div>
 
@@ -84,8 +79,8 @@
                     <li><a href="menu.html">Our Menu</a></li>
                     <li><a href="admin.html">Admin</a></li>
                     <li><a href="contact-us.html">Contact Us</a></li>
-                    <li><a href="#">Whatsapp</a></li>
-                    <li><a href="#">0591622148</a></li>
+                    <li><a href="https://wa.me/233554854447" target="_blank" rel="noopener">Whatsapp</a></li>
+                    <li><a href="tel:+233591622148">0591622148</a></li>
                 </ul>
             </div>
             <div class="fot">
@@ -152,5 +147,6 @@
   });
 })();
     </script>
+  <script src="jabal-fix.js"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@
      <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
     <link rel="stylesheet" type="text/css" href="liquid.css">
     <link rel="stylesheet" type="text/css" href="design-system.css">
+  <link rel="stylesheet" href="jabal-fix.css">
 </head>
 <body class="page-loading">
     <div class="page-loader"><div class="page-loader-inner"><div class="page-loader-spinner"></div><p class="page-loader-text">Loading...</p></div></div>
@@ -215,7 +216,7 @@
                 <div class="product-info">
                     <h2>Fried Crisp Chicken</h2>
                     <p class="subtitle">Golden crispy chicken with herbs and house sauce.</p>
-                    <h3 class="price">GH₵ 200</h3>
+                    <h3 class="price">GH₵ 200.00</h3>
                     <button class="cart-btn">Add to Cart</button>
                 </div>
             </div>
@@ -226,7 +227,7 @@
                 <div class="product-info">
                     <h2>Crispy Fish Salad</h2>
                     <p class="subtitle">Fresh Thai-style fish salad with herbs.</p>
-                    <h3 class="price">GH₵ 180</h3>
+                    <h3 class="price">GH₵ 180.00</h3>
                     <button class="cart-btn">Add to Cart</button>
                 </div>
             </div>
@@ -237,7 +238,7 @@
                 <div class="product-info">
                     <h2>Grilled Tilapia</h2>
                     <p class="subtitle">Fresh tilapia with banku and pepper.</p>
-                    <h3 class="price">GH₵ 250</h3>
+                    <h3 class="price">GH₵ 250.00</h3>
                     <button class="cart-btn">Add to Cart</button>
                 </div>
             </div>
@@ -254,7 +255,7 @@
                 <div class="product-info">
                     <h2>Grilled Tilapia</h2>
                     <p class="subtitle">Fresh tilapia with banku and pepper.</p>
-                    <h3 class="price">GH₵ 250</h3>
+                    <h3 class="price">GH₵ 250.00</h3>
                     <button class="cart-btn">Add to Cart</button>
                 </div>
             </div>
@@ -384,7 +385,7 @@
             var nameEl = card.querySelector("h2");
             if (nameEl && nameEl.textContent.trim() === builtinMap[id]) {
               var priceEl = card.querySelector(".price");
-              if (priceEl) priceEl.textContent = "GH₵ " + newPrice;
+              if (priceEl) priceEl.textContent = "GH₵ " + Number(newPrice).toFixed(2);
               card.dataset.price = newPrice;
             }
           });
@@ -424,5 +425,6 @@
       }
     });
     </script>
-    </body>
+      <script src="jabal-fix.js"></script>
+</body>
 </html>

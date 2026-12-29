@@ -12,6 +12,7 @@
                       JavaScript origins".  See CHANGES_DOCUMENTATION.md
    - appleClientId  : Apple Developer → Identifiers → Services ID
                       (used by "Sign in with Apple" on the web).
+   - googleMapsApiKey : Google Cloud Console → Maps JavaScript API key (restrict to your domains).
    - paystackPublicKey : Paystack Dashboard → Settings → API Keys
                       (the pk_live_… / pk_test_… public key).
    - smsApiBase     : Base URL of your backend (server.js) once it
@@ -23,6 +24,7 @@ window.JABAL_CONFIG = {
   appleClientId: "",           // e.g. "com.jabaleatery.web"
   appleRedirectUri: "",        // e.g. "https://yourdomain.com/apple-callback.html"
   paystackPublicKey: "",       // e.g. "pk_test_xxxxxxxxxxxxxxxxxxxxxxxx"
+  googleMapsApiKey: "",        // Google Maps JS API key — real live map/location picker (restrict by HTTP referrer)       // e.g. "pk_test_xxxxxxxxxxxxxxxxxxxxxxxx"
   smsApiBase: "",              // e.g. "https://api.yourdomain.com"
   // Payment-page fallback used in demo mode (Admin → Settings can also set this)
   paystackPaymentPage: "https://paystack.shop/pay/paymentsuraj",
