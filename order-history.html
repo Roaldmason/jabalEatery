@@ -4,8 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Order History — Jabal Eatery</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="order-history.css">
+  <script src="config.js"></script>
   <script src="shared.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="tracking.js"></script>
   <style>
     .mark-delivered-btn {
       display: inline-flex; align-items: center; gap: 6px;
@@ -36,6 +40,10 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      setInterval(() => {
+        if (document.hidden) return;
+        (window.__jabalTrackUpdaters || []).forEach((u) => { try { u(); } catch (e) {} });
+      }, 20000);
       const CASH_ON_DELIVERY = "cash";
       const CANCELLED_HIDE_MS = 30 * 60 * 1000;
 
@@ -137,6 +145,14 @@
                 <div class="delivery-step ${stepClass("movement")}"><div class="delivery-dot">2</div><span>Movement</span>${stepClass("movement") === "active" ? liveBadge : ""}</div>
                 <div class="delivery-step ${stepClass("delivered")}"><div class="delivery-dot">3</div><span>Delivered</span></div>
               </div>
+              ${order.orderType === "pickup" || order.paymentMethod === "pay_on_pickup"
+                ? '<div class="pickup-note">🏪 Pickup order — we will hand it to you at the counter when it is ready.</div>'
+                : (status === "cancelled" ? "" : `
+              <div class="track-map" data-track-map="${order.orderId}"></div>
+              <div class="track-meta">
+                <span class="eta" data-track-eta="${order.orderId}"></span>
+                <span class="dest" data-track-dest="${order.orderId}"></span>
+              </div>`)}
               <div class="order-items">${itemsHtml}</div>
               <div class="order-total">Total: GH₵ ${(order.total || 0).toFixed(2)}</div>
               <button class="receipt-btn" data-receipt-id="${order.orderId}" title="Download receipt">⬇</button>
@@ -147,6 +163,27 @@
             </div>
           `;
         }).join("");
+
+        // ---- Live map (Leaflet) ----
+        window.__jabalTrackUpdaters = [];
+        if (window.JabalTracking) {
+          container.querySelectorAll("[data-track-map]").forEach((el) => {
+            const ord = userOrders.find(o => o.orderId === el.dataset.trackMap);
+            if (!ord) return;
+            const update = JabalTracking.initMap(el, ord);
+            if (update) window.__jabalTrackUpdaters.push(update);
+            const km = JabalTracking.haversineKm(JabalTracking.restaurant(), JabalTracking.destinationFor(ord));
+            const destEl = container.querySelector(`[data-track-dest="${ord.orderId}"]`);
+            const etaEl = container.querySelector(`[data-track-eta="${ord.orderId}"]`);
+            if (destEl) destEl.textContent = "📍 " + km.toFixed(1) + " km from Jabal Eatery" + (ord.address ? " · " + ord.address : "");
+            if (etaEl) {
+              const prog = JabalTracking.progressFor(ord);
+              etaEl.textContent = ord.status === "delivered"
+                ? "✓ Delivered"
+                : (prog <= 0 ? "🍳 Preparing your order" : "🛵 Rider on the way · est. " + Math.max(3, Math.round((1 - prog) * 72)) + " min");
+            }
+          });
+        }
 
         // Mark as Delivered
         container.querySelectorAll(".mark-delivered-btn").forEach(btn => {

@@ -7,296 +7,363 @@
   <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="update-profile.css">
+  <link rel="stylesheet" href="design-system.css">
   <link rel="icon" type="image/png" href="images/jabal-logo.png">
-  <script src="shared.js"></script>
-  <style>
-    .inline-edit-wrap { display: flex; align-items: center; gap: 8px; flex: 1; }
-    .inline-edit-input {
-      flex: 1; padding: 6px 12px; border: 1.5px solid #e5e7eb; border-radius: 8px;
-      font-size: 0.9rem; font-family: inherit; transition: border-color .2s;
-      display: none; background: #fff;
-    }
-    body.dark .inline-edit-input { background: #1e2230; border-color: #374151; color: #f9fafb; }
-    .inline-edit-input:focus { outline: none; border-color: #16a34a; }
-    .inline-edit-input.active { display: block; }
-    .inline-edit-val { flex: 1; font-size: 0.9rem; }
-    .edit-action-btns { display: none; gap: 6px; }
-    .edit-action-btns.active { display: flex; }
-    .save-inline-btn {
-      padding: 5px 12px; border: none; border-radius: 7px; background: #16a34a;
-      color: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit;
-    }
-    .cancel-inline-btn {
-      padding: 5px 10px; border: 1px solid #e5e7eb; border-radius: 7px; background: transparent;
-      color: #6b7280; font-size: 0.78rem; cursor: pointer; font-family: inherit;
-    }
-    .success-msg { font-size: 0.75rem; color: #16a34a; margin-left: 6px; opacity: 0; transition: opacity .3s; }
-    .success-msg.show { opacity: 1; }
-    .phone-add-prompt { display: flex; flex-direction: column; gap: 8px; }
-    .phone-add-label { font-size: 0.78rem; color: #6b7280; }
-  </style>
 </head>
 <body>
+  <!-- Minimal header by request: no balance pill, no Home / Our Menu bars -->
   <header class="main-header">
-    <div class="header-left">
-      <h2 id="logo"><a href="home.html">JABAL EATERY 🍴</a></h2>
-    </div>
-    <nav class="header-nav navigate">
-      <a href="home.html">Home</a>
-      <a href="menu.html">Our Menu</a>
-      <a href="order-history.html">My Orders</a>
-      <div class="user-balance user-balance-black" id="userBalance" style="display:none;">💳 GH₵ <span id="balanceAmount">0.00</span></div>
-      <button id="darkToggle">🌙</button>
+    <h2 id="logo"><a href="home.html">JABAL EATERY🍴</a></h2>
+    <nav class="settings-topnav">
+      <a href="home.html" class="settings-back" title="Back to home" aria-label="Back to home"><i class="fa-solid fa-arrow-left"></i></a>
+      <button id="darkToggle" aria-label="Toggle dark mode">🌙</button>
     </nav>
   </header>
 
-  <div class="profile-header-row">
-    <a href="home.html" class="back-link">←</a>
-    <h1>Profile & Settings</h1>
-  </div>
-
   <div class="profile-page">
+    <div class="profile-title-row">
+      <h1>Settings</h1>
+      <p>Manage your account</p>
+    </div>
+
     <div id="profileContent">
       <div class="profile-photo-section">
-        <img id="profilePhoto" class="profile-photo-upload" src="" alt="Profile">
+        <div class="profile-photo-wrap">
+          <img id="profilePhoto" class="profile-photo-upload" src="" alt="Profile photo">
+          <button type="button" class="profile-photo-btn" id="changePhotoBtn" title="Change photo"><i class="fa-solid fa-camera"></i></button>
+        </div>
         <input type="file" id="profilePhotoInput" accept="image/*">
+        <div class="profile-photo-hint">Tap the photo or camera to change it</div>
       </div>
 
-      <div class="all">
-        <div class="settings-card">
+      <div class="settings-card">
+        <h3>Account details</h3>
 
-          <!-- Name row -->
-          <div class="settings-row" id="nameRow">
-            <div style="flex:1;">
-              <div class="settings-label">Account name</div>
-              <div class="inline-edit-wrap">
-                <div class="settings-value inline-edit-val" id="displayName"></div>
-                <input type="text" class="inline-edit-input" id="editName" placeholder="Full name">
-                <span class="success-msg" id="nameSaved">✓ Saved</span>
-                <div class="edit-action-btns" id="nameActions">
-                  <button class="save-inline-btn" data-field="name">Save</button>
-                  <button class="cancel-inline-btn" data-field="name">Cancel</button>
-                </div>
-              </div>
-            </div>
-            <button class="settings-icon-btn" id="editNameBtn" title="Edit name"><i class="fa fa-edit"></i></button>
-          </div>
-
-          <!-- Phone row -->
-          <div class="settings-row" id="phoneRow">
-            <div style="flex:1;">
-              <div class="settings-label">Phone number</div>
-              <div class="inline-edit-wrap">
-                <div class="settings-value inline-edit-val" id="displayPhone"></div>
-                <input type="tel" class="inline-edit-input" id="editPhone" placeholder="0XXXXXXXXX">
-                <span class="success-msg" id="phoneSaved">✓ Saved</span>
-                <div class="edit-action-btns" id="phoneActions">
-                  <button class="save-inline-btn" data-field="phone">Save</button>
-                  <button class="cancel-inline-btn" data-field="phone">Cancel</button>
-                </div>
-              </div>
-            </div>
-            <button class="settings-icon-btn" id="editPhoneBtn" title="Edit phone"><i class="fa fa-edit"></i></button>
-          </div>
-
-          <!-- Email row -->
-          <div class="settings-row" id="emailRow">
-            <div style="flex:1;">
-              <div class="settings-label">Email</div>
-              <div class="inline-edit-wrap">
-                <div class="settings-value inline-edit-val" id="displayEmail"></div>
-                <input type="email" class="inline-edit-input" id="editEmail" placeholder="Email address">
-                <span class="success-msg" id="emailSaved">✓ Saved</span>
-                <div class="edit-action-btns" id="emailActions">
-                  <button class="save-inline-btn" data-field="email">Save</button>
-                  <button class="cancel-inline-btn" data-field="email">Cancel</button>
-                </div>
-              </div>
-            </div>
-            <button class="settings-icon-btn" id="editEmailBtn" title="Edit email"><i class="fa fa-edit"></i></button>
-          </div>
-
-          <!-- Referral ID row (read-only) -->
-          <div class="settings-row">
-            <div>
-              <div class="settings-label">Referral ID</div>
-              <div class="referral-chip">
-                <span id="profileReferral">Not assigned</span>
-                <button type="button" id="copyReferralBtn" class="copy-referral-btn"><i class="fa fa-copy"></i></button>
+        <div class="settings-row" id="nameRow">
+          <div style="flex:1;min-width:0;">
+            <div class="settings-label">Account name</div>
+            <div class="inline-edit-wrap">
+              <div class="inline-edit-val" id="displayName"></div>
+              <input type="text" class="inline-edit-input" id="editName" placeholder="Full name">
+              <span class="success-msg" id="nameSaved">✓ Saved</span>
+              <div class="edit-action-btns" id="nameActions">
+                <button class="save-inline-btn" data-field="name" type="button">Save</button>
+                <button class="cancel-inline-btn" data-field="name" type="button">Cancel</button>
               </div>
             </div>
           </div>
-
+          <button class="settings-icon-btn" id="editNameBtn" title="Edit name" type="button"><i class="fa-solid fa-pencil"></i></button>
         </div>
 
-        <div class="settings-card">
-          <div class="settings-row">
-            <div class="settings-value">Sign out</div>
-            <button type="button" id="signOutBtn" class="settings-icon-btn"><i class="fa fa-sign-out"></i></button>
+        <div class="settings-row" id="phoneRow">
+          <div style="flex:1;min-width:0;">
+            <div class="settings-label">Phone number</div>
+            <div class="inline-edit-wrap">
+              <div class="inline-edit-val" id="displayPhone"></div>
+              <input type="tel" class="inline-edit-input" id="editPhone" placeholder="0241234567" inputmode="tel">
+              <span class="success-msg" id="phoneSaved">✓ Saved</span>
+              <div class="edit-action-btns" id="phoneActions">
+                <button class="save-inline-btn" data-field="phone" type="button">Save</button>
+                <button class="cancel-inline-btn" data-field="phone" type="button">Cancel</button>
+              </div>
+            </div>
           </div>
-          <div class="settings-row danger-row">
-            <div class="settings-value">Delete account</div>
-            <button type="button" id="deleteAccountBtn"><i class="fa fa-trash"></i></button>
+          <button class="settings-icon-btn" id="editPhoneBtn" title="Edit phone" type="button"><i class="fa-solid fa-pencil"></i></button>
+        </div>
+
+        <div class="settings-row" id="emailRow">
+          <div style="flex:1;min-width:0;">
+            <div class="settings-label">Email</div>
+            <div class="inline-edit-wrap">
+              <div class="inline-edit-val" id="displayEmail"></div>
+              <input type="email" class="inline-edit-input" id="editEmail" placeholder="Email address">
+              <span class="success-msg" id="emailSaved">✓ Saved</span>
+              <div class="edit-action-btns" id="emailActions">
+                <button class="save-inline-btn" data-field="email" type="button">Save</button>
+                <button class="cancel-inline-btn" data-field="email" type="button">Cancel</button>
+              </div>
+            </div>
           </div>
+          <button class="settings-icon-btn" id="editEmailBtn" title="Edit email" type="button"><i class="fa-solid fa-pencil"></i></button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Referral ID</div>
+            <div class="referral-chip">
+              <span id="profileReferral">Not assigned</span>
+              <button type="button" id="copyReferralBtn" class="copy-referral-btn"><i class="fa-solid fa-copy"></i> Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>Session</h3>
+        <div class="settings-row signout-row">
+          <div class="settings-value">Sign out</div>
+          <button type="button" id="signOutBtn" class="settings-icon-btn" title="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+
+      <div class="settings-card danger">
+        <h3>Danger zone</h3>
+        <p class="danger-note">Deleting your account removes your profile, wallet balance, favourites and order history. This cannot be undone. We verify your phone number with an SMS code first.</p>
+        <div class="settings-row danger-row">
+          <div class="settings-value">Delete account</div>
+          <button type="button" id="deleteAccountBtn" class="settings-icon-btn" title="Delete account"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>
     </div>
 
     <div id="authRequired" style="display:none;" class="auth-required">
-      <p>Please <a href="home.html">sign in</a> to update your profile.</p>
+      <p>Please <a href="home.html">sign in</a> to view your settings.</p>
     </div>
   </div>
 
+  <!-- Delete-account phone verification -->
+  <div class="delete-modal" id="deleteModal">
+    <div class="delete-card">
+      <h3>Verify your phone number</h3>
+      <p id="deleteIntro">To delete your account, confirm the phone number on your account and enter the SMS code we send you.</p>
+
+      <div id="deleteStep1">
+        <label for="deletePhoneInput">Phone number on your account</label>
+        <input type="tel" id="deletePhoneInput" placeholder="0241234567" inputmode="tel">
+        <div class="delete-actions">
+          <button type="button" class="delete-send-btn" id="deleteSendBtn">Send SMS code</button>
+        </div>
+      </div>
+
+      <div id="deleteStep2" style="display:none;">
+        <label>SMS verification code</label>
+        <div class="delete-otp-row" id="deleteOtpBoxes">
+          <input type="text" maxlength="1" inputmode="numeric" autocomplete="one-time-code">
+          <input type="text" maxlength="1" inputmode="numeric">
+          <input type="text" maxlength="1" inputmode="numeric">
+          <input type="text" maxlength="1" inputmode="numeric">
+          <input type="text" maxlength="1" inputmode="numeric">
+          <input type="text" maxlength="1" inputmode="numeric">
+        </div>
+        <div class="delete-actions">
+          <button type="button" class="delete-verify-btn" id="deleteVerifyBtn">Verify code</button>
+        </div>
+      </div>
+
+      <div id="deleteStep3" style="display:none;">
+        <p style="color:#b91c1c;font-weight:700;">Phone verified ✓</p>
+        <div class="delete-actions">
+          <button type="button" class="delete-final-btn" id="deleteFinalBtn">Permanently delete my account</button>
+        </div>
+      </div>
+
+      <p class="delete-status" id="deleteStatus"></p>
+      <button type="button" class="delete-cancel-btn" id="deleteCancelBtn">Cancel</button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script src="sms.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       let user = JSON.parse(localStorage.getItem("jabalUser") || "null");
-      let users = JSON.parse(localStorage.getItem("jabalUsers") || "[]");
-
       if (!user) {
         document.getElementById("profileContent").style.display = "none";
         document.getElementById("authRequired").style.display = "block";
         return;
       }
+      const $ = (id) => document.getElementById(id);
+      const loadUsers = () => JSON.parse(localStorage.getItem("jabalUsers") || "[]");
+      const saveUsers = (u) => localStorage.setItem("jabalUsers", JSON.stringify(u));
 
-      // If google account, email editing is disabled but phone is always editable
-      const isGoogle = !!user.googleAccount;
-      if (isGoogle) {
-        document.getElementById("editEmailBtn").style.opacity = ".3";
-        document.getElementById("editEmailBtn").style.pointerEvents = "none";
-        document.getElementById("editEmailBtn").title = "Email cannot be changed for Google accounts";
+      // Google/Apple accounts can't change the e-mail they signed in with
+      const isSocial = !!(user.googleAccount || user.appleAccount);
+      if (isSocial) {
+        $("editEmailBtn").style.opacity = ".3";
+        $("editEmailBtn").style.pointerEvents = "none";
+        $("editEmailBtn").title = "Email is managed by your sign-in provider";
       }
 
-      // Photo setup
-      const profilePhoto = document.getElementById("profilePhoto");
-      const profilePhotoInput = document.getElementById("profilePhotoInput");
-      const storedPhoto = localStorage.getItem("jabalUserPhoto_" + user.id);
-      if (storedPhoto) {
-        profilePhoto.src = storedPhoto;
-      } else {
+      // Photo
+      const photo = $("profilePhoto"), photoInput = $("profilePhotoInput");
+      const stored = localStorage.getItem("jabalUserPhoto_" + user.id);
+      if (stored) photo.src = stored;
+      else {
         const initials = (user.name || "U").split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
-        profilePhoto.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect fill='%23e74c3c' width='120' height='120'/%3E%3Ctext x='50%25' y='50%25' dy='.35em' fill='white' font-size='40' text-anchor='middle' font-family='sans-serif'%3E" + initials + "%3C/text%3E%3C/svg%3E";
+        photo.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect fill='%23c41e3a' width='120' height='120'/%3E%3Ctext x='50%25' y='50%25' dy='.35em' fill='white' font-size='40' text-anchor='middle' font-family='sans-serif'%3E" + initials + "%3C/text%3E%3C/svg%3E";
       }
-      profilePhoto.onclick = () => profilePhotoInput.click();
-      profilePhotoInput.onchange = (e) => {
+      const openPicker = () => photoInput.click();
+      photo.onclick = openPicker;
+      $("changePhotoBtn").onclick = openPicker;
+      photoInput.onchange = (e) => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
-          profilePhoto.src = ev.target.result;
+          photo.src = ev.target.result;
           localStorage.setItem("jabalUserPhoto_" + user.id, ev.target.result);
           const u = JSON.parse(localStorage.getItem("jabalUser") || "{}");
           u.profilePhoto = ev.target.result;
           localStorage.setItem("jabalUser", JSON.stringify(u));
+          user = u;
         };
         reader.readAsDataURL(file);
       };
 
-      // Populate display values
       function refreshDisplay() {
         user = JSON.parse(localStorage.getItem("jabalUser") || "{}");
-        document.getElementById("displayName").textContent = user.name || "";
-        document.getElementById("displayEmail").textContent = user.email || "";
-        document.getElementById("displayPhone").textContent = user.phone || (isGoogle ? "Not set — tap edit to add" : "Not set");
-        const referralSpan = document.getElementById("profileReferral");
-        if (referralSpan) referralSpan.textContent = user.referralId || "Not assigned";
+        $("displayName").textContent = user.name || "";
+        $("displayEmail").textContent = user.email || "";
+        $("displayPhone").textContent = user.phone || "Not set — tap edit to add";
+        $("profileReferral").textContent = user.referralId || "Not assigned";
       }
       refreshDisplay();
 
-      // Copy referral
-      document.getElementById("copyReferralBtn").onclick = () => {
-        const text = document.getElementById("profileReferral").textContent;
+      $("copyReferralBtn").onclick = () => {
+        const text = $("profileReferral").textContent;
         if (!text || text === "Not assigned") return;
         navigator.clipboard.writeText(text).then(() => alert("Referral ID copied!"));
       };
 
-      // Inline edit logic
+      // Inline editing (name / phone / email)
       function setupInlineEdit(fieldKey, editBtnId, inputId, displayId, actionsId, savedId) {
-        const editBtn = document.getElementById(editBtnId);
-        const input = document.getElementById(inputId);
-        const display = document.getElementById(displayId);
-        const actions = document.getElementById(actionsId);
-        const savedMsg = document.getElementById(savedId);
-
-        if (!editBtn) return;
-
-        editBtn.addEventListener("click", () => {
+        const editBtn = $(editBtnId), input = $(inputId), display = $(displayId), actions = $(actionsId), savedMsg = $(savedId);
+        function startEdit() {
+          user = JSON.parse(localStorage.getItem("jabalUser") || "{}");
           input.value = user[fieldKey] || "";
-          input.classList.add("active");
           display.style.display = "none";
+          input.classList.add("active");
           actions.classList.add("active");
           editBtn.style.display = "none";
           input.focus();
-        });
-
+        }
         function cancelEdit() {
           input.classList.remove("active");
-          display.style.display = "";
           actions.classList.remove("active");
+          display.style.display = "";
           editBtn.style.display = "";
         }
-
         function saveEdit() {
           const val = input.value.trim();
-          if (!val) { input.focus(); return; }
-
+          if (fieldKey === "name" && !val) { alert("Name cannot be empty."); input.focus(); return; }
           if (fieldKey === "phone") {
-            if (!/^0[0-9]{9}$/.test(val) && !/^[0-9]{10}$/.test(val)) {
-              alert("Please enter a valid 10-digit phone number.");
-              input.focus(); return;
-            }
-            // Check uniqueness
-            const conflict = users.find(u => u.phone === val && u.id !== user.id);
+            const digits = val.replace(/\D/g, "");
+            if (!/^0\d{9}$/.test(digits)) { alert("Please enter a valid 10-digit phone number starting with 0."); input.focus(); return; }
+            const conflict = loadUsers().find(u => JabalSMS.normalize(u.phone || "") === digits && u.id !== user.id);
             if (conflict) { alert("This phone number is already registered to another account."); input.focus(); return; }
           }
-
           if (fieldKey === "email" && !val.includes("@")) { alert("Please enter a valid email."); input.focus(); return; }
-
-          // Update
+          const users = loadUsers();
           const idx = users.findIndex(u => u.id === user.id);
-          if (idx >= 0) {
-            users[idx][fieldKey] = val;
-            localStorage.setItem("jabalUsers", JSON.stringify(users));
-          }
-          const updated = { ...user, [fieldKey]: val };
+          if (idx >= 0) { users[idx][fieldKey] = fieldKey === "phone" ? val.replace(/\D/g, "") : val; saveUsers(users); }
+          const updated = { ...user, [fieldKey]: fieldKey === "phone" ? val.replace(/\D/g, "") : val };
           localStorage.setItem("jabalUser", JSON.stringify(updated));
           user = updated;
-
           cancelEdit();
           refreshDisplay();
-          if (savedMsg) {
-            savedMsg.classList.add("show");
-            setTimeout(() => savedMsg.classList.remove("show"), 2000);
-          }
+          if (savedMsg) { savedMsg.classList.add("show"); setTimeout(() => savedMsg.classList.remove("show"), 2000); }
         }
-
+        editBtn.addEventListener("click", startEdit);
         actions.querySelector(".save-inline-btn").addEventListener("click", saveEdit);
         actions.querySelector(".cancel-inline-btn").addEventListener("click", cancelEdit);
-
         input.addEventListener("keydown", (e) => {
           if (e.key === "Enter") saveEdit();
           if (e.key === "Escape") cancelEdit();
         });
       }
-
       setupInlineEdit("name", "editNameBtn", "editName", "displayName", "nameActions", "nameSaved");
       setupInlineEdit("phone", "editPhoneBtn", "editPhone", "displayPhone", "phoneActions", "phoneSaved");
-      if (!isGoogle) setupInlineEdit("email", "editEmailBtn", "editEmail", "displayEmail", "emailActions", "emailSaved");
+      if (!isSocial) setupInlineEdit("email", "editEmailBtn", "editEmail", "displayEmail", "emailActions", "emailSaved");
 
-      // Sign out
-      document.getElementById("signOutBtn").onclick = () => {
+      $("signOutBtn").onclick = () => {
         localStorage.removeItem("jabalUser");
         localStorage.removeItem("jabalAdmin");
         window.location.href = "home.html";
       };
 
-      // Delete account
-      document.getElementById("deleteAccountBtn").onclick = () => {
-        if (!confirm("Are you sure you want to permanently delete this account?")) return;
-        const idx = users.findIndex(u => u.id === user.id);
-        if (idx >= 0) { users.splice(idx, 1); localStorage.setItem("jabalUsers", JSON.stringify(users)); }
-        localStorage.removeItem("jabalUser");
-        localStorage.removeItem("jabalBalance_" + user.id);
-        localStorage.removeItem("jabalBalanceHistory_" + user.id);
+      // ---- Delete account: phone-number verification first ----
+      const modal = $("deleteModal");
+      const status = $("deleteStatus");
+      let verifiedPhone = null;
+
+      function setStatus(msg, type) { status.textContent = msg || ""; status.className = "delete-status " + (type || ""); }
+      function openDelete() {
+        verifiedPhone = null;
+        $("deleteStep1").style.display = "block";
+        $("deleteStep2").style.display = "none";
+        $("deleteStep3").style.display = "none";
+        setStatus("");
+        const current = JSON.parse(localStorage.getItem("jabalUser") || "{}");
+        if (!current.phone) {
+          $("deleteIntro").textContent = "Your account has no phone number yet. Add one above (tap the pencil next to Phone number), then try again — deletion is confirmed by SMS code.";
+          $("deletePhoneInput").value = "";
+          $("deleteSendBtn").disabled = true;
+        } else {
+          $("deleteIntro").textContent = "To delete your account, confirm the phone number on your account and enter the SMS code we send you.";
+          $("deletePhoneInput").value = current.phone;
+          $("deleteSendBtn").disabled = false;
+        }
+        modal.classList.add("active");
+      }
+      $("deleteAccountBtn").onclick = openDelete;
+      $("deleteCancelBtn").onclick = () => modal.classList.remove("active");
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("active"); });
+
+      // OTP boxes auto-advance
+      const boxes = $("deleteOtpBoxes").querySelectorAll("input");
+      boxes.forEach((box, i) => {
+        box.addEventListener("input", () => {
+          box.value = box.value.replace(/\D/g, "").slice(-1);
+          if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+        });
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !box.value && i > 0) boxes[i - 1].focus();
+        });
+      });
+
+      $("deleteSendBtn").onclick = () => {
+        const current = JSON.parse(localStorage.getItem("jabalUser") || "{}");
+        const entered = JabalSMS.normalize($("deletePhoneInput").value);
+        if (!/^0\d{9}$/.test(entered)) { setStatus("Enter a valid 10-digit phone number.", "error"); return; }
+        if (JabalSMS.normalize(current.phone || "") !== entered) {
+          setStatus("That number is not the phone number on your account.", "error"); return;
+        }
+        const btn = $("deleteSendBtn");
+        btn.disabled = true; btn.textContent = "Sending…";
+        JabalSMS.send(entered).then(() => {
+          $("deleteStep2").style.display = "block";
+          if (boxes[0]) boxes[0].focus();
+          setStatus("Code sent to " + entered + ".", "ok");
+          btn.disabled = false; btn.textContent = "Resend SMS code";
+        }).catch(() => {
+          setStatus("Could not send the SMS code right now.", "error");
+          btn.disabled = false; btn.textContent = "Send SMS code";
+        });
+      };
+
+      $("deleteVerifyBtn").onclick = () => {
+        const entered = JabalSMS.normalize($("deletePhoneInput").value);
+        let code = "";
+        boxes.forEach(b => code += b.value);
+        if (code.length !== 6) { setStatus("Enter the complete 6-digit code.", "error"); return; }
+        JabalSMS.verify(entered, code).then((ok) => {
+          if (!ok) { setStatus("Incorrect or expired code.", "error"); return; }
+          verifiedPhone = entered;
+          $("deleteStep3").style.display = "block";
+          setStatus("Phone verified ✓", "ok");
+        });
+      };
+
+      $("deleteFinalBtn").onclick = () => {
+        if (!verifiedPhone) return;
+        if (!confirm("Permanently delete your Jabal Eatery account? This cannot be undone.")) return;
+        const uid = user.id;
+        saveUsers(loadUsers().filter(u => u.id !== uid));
+        ["jabalUser", "jabalAdmin",
+         "jabalBalance_" + uid, "jabalPromoBalance_" + uid,
+         "jabalBalanceHistory_" + uid, "jabalFavorites_" + uid,
+         "jabalUserPhoto_" + uid].forEach(k => localStorage.removeItem(k));
         window.location.href = "home.html";
       };
     });

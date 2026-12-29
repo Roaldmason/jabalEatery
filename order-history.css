@@ -222,3 +222,22 @@ body.dark .floating-cart{
     .star-btn.active { color: #facc15; }
     .review-text { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #e5e7eb; box-sizing: border-box; margin-bottom: 8px; }
     .review-save-btn { padding: 8px 14px; border-radius: 8px; border: none; background: #16a34a; color: #fff; font-size: 13px; cursor: pointer; }
+/* ---- Live tracking map (Leaflet) + layout centering ---- */
+.order-history-page { margin: 26px auto 60px; max-width: 760px; padding: 0 20px; }
+.track-map {
+  height: 250px; border-radius: 16px; overflow: hidden;
+  margin: 4px 20px 0; border: 1px solid #f0d7dc; z-index: 0;
+}
+body.dark .track-map { border-color: #3a2b32; }
+.track-meta {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px;
+  padding: 10px 20px 2px; font-size: 13px; font-weight: 600;
+}
+.track-meta .eta { color: #15803d; }
+body.dark .track-meta .eta { color: #86efac; }
+.track-meta .dest { opacity: .65; font-weight: 500; }
+.pickup-note {
+  margin: 4px 20px 0; padding: 12px 16px; border-radius: 12px;
+  background: #fff5f6; border: 1px dashed #e8a3b0; font-size: 14px; font-weight: 600;
+}
+body.dark .pickup-note { background: #2e1f26; }
