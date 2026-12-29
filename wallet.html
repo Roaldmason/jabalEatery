@@ -3,115 +3,387 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wallet - Jabal Eatery</title>
+  <title>Payment &amp; Wallet — Jabal Eatery</title>
   <link rel="icon" type="image/png" href="images/jabal-logo.png">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="wallet.css">
+  <link rel="stylesheet" href="design-system.css">
+  <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="liquid.css">
-  <script src="shared.js"></script>
-  </head>
+  <link rel="stylesheet" href="jabal-fix.css">
+</head>
 <body>
   <header class="main-header">
-    <h2 id="logo"><a href="home.html">JABAL EATERY 🍴</a></h2>
-    <nav class="navigate">
-      <a href="home.html">Home</a>
-      <a href="update-profile.html">Profile</a>
-      <button id="darkToggle">🌙</button>
+    <h2 id="logo"><a href="home.html">JABAL EATERY🍴</a></h2>
+    <nav class="wallet-topnav">
+      <a href="menu.html">Our Menu</a>
+      <button id="darkToggle" aria-label="Toggle dark mode">🌙</button>
     </nav>
   </header>
- <h1 id="back"><a href="update-profile.html">←</a> Wallet</h1>
+
   <div class="wallet-page">
-    <div id="walletContent">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span></span>
-        <a href="deposit.html" class="add-money-btn">⊕ Add Money</a>
+    <div class="wallet-title">
+      <div>
+        <h1>Payment &amp; Wallet</h1>
+        <p>Top up, redeem codes and use your balance at checkout.</p>
       </div>
-      <div class="balance-card" id="balanceCard">
-        <div>
-          <div class="label">Available Balance</div>
-          <div class="amount" id="balanceAmount">GH₵ 0.00</div>
-        </div>
-      </div>
-      <p class="section-title">Deposit via</p>
-      <div class="payment-methods">
-        <a href="deposit.html?method=mobile" class="payment-option" style="text-decoration:none;color:inherit;">
-          <span class="icon">📱</span>
-          <div class="name">Mobile Money</div>
-        </a>
-        <a href="deposit.html?method=card" class="payment-option" style="text-decoration:none;color:inherit;">
-          <span class="icon">💳</span>
-          <div class="name">Card</div>
-        </a>
-      </div>
-      <p class="withdrawal-note" style="margin-top:16px;padding:12px;background:#fff3cd;border-radius:8px;font-size:0.9rem;">For withdrawal of funds, please <a href="contact-us.html">contact support</a>.</p>
-      <div class="redeem-section" style="margin-top:24px;padding:16px;background:#f0fdf4;border-radius:12px;border:1px solid #86efac;">
-        <p style="margin:0 0 12px;font-weight:600;">Redeem Coupon (GH₵50)</p>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="redeemCodeInput" placeholder="Enter coupon code" style="flex:1;padding:12px;border:2px solid #ddd;border-radius:8px;">
-          <button id="redeemCouponBtn" style="padding:12px 20px;background:#22c55e;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;">Redeem</button>
-        </div>
-        <p id="redeemMessage" style="margin:8px 0 0;font-size:0.9rem;"></p>
-      </div>
-      <p style="margin-top:24px;font-size:0.9rem;color:#666;">Use your balance to pay for orders at checkout.</p>
     </div>
+
+    <div id="walletContent" style="display:none;">
+      <!-- Balances -->
+      <div class="balance-grid">
+        <div class="balance-card">
+          <div class="label"><i class="fa-solid fa-wallet"></i> Wallet balance</div>
+          <div class="amount">GH₵ <span id="cashBalance">0.00</span></div>
+          <div class="sub">From your top-ups. Used to pay for orders at checkout.</div>
+        </div>
+        <div class="balance-card promo">
+          <div class="label"><i class="fa-solid fa-ticket"></i> Promo credit</div>
+          <div class="amount">GH₵ <span id="promoBalance">0.00</span></div>
+          <div class="sub">From redeemed codes. <strong>Food purchases only — cannot be withdrawn.</strong> Spent first at checkout.</div>
+        </div>
+      </div>
+
+      <!-- Add money (deposit lives here now — one page) -->
+      <section class="wallet-panel" id="addMoneyPanel">
+        <h2><i class="fa-solid fa-circle-plus"></i> Add money</h2>
+        <p class="panel-sub">Top up with Mobile Money or card via Paystack.</p>
+
+        <label class="wallet-field" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.65;">Amount (GH₵)</label>
+        <input type="number" id="depositAmount" class="amount-input" placeholder="Enter amount" min="1" max="20000" value="50">
+        <div class="amount-chips" id="amountChips">
+          <button type="button" class="amount-chip" data-amt="10">GH₵ 10</button>
+          <button type="button" class="amount-chip active" data-amt="50">GH₵ 50</button>
+          <button type="button" class="amount-chip" data-amt="100">GH₵ 100</button>
+          <button type="button" class="amount-chip" data-amt="200">GH₵ 200</button>
+        </div>
+
+        <div class="method-tabs" role="tablist">
+          <button type="button" class="method-tab active" data-method="mobile"><i class="fa-solid fa-mobile-screen" style="color:#111;"></i> Mobile Money <span class="m-mtn">MTN</span></button>
+          <button type="button" class="method-tab" data-method="card"><i class="fa-solid fa-credit-card" style="color:#1a1f71;"></i> Card <span class="ck-brand-logos"><svg viewBox="0 0 48 16"><text x="0" y="13" font-size="15" font-weight="900" font-style="italic" fill="#1a1f71">VISA</text></svg><svg viewBox="0 0 40 24"><circle cx="15" cy="12" r="9" fill="#eb001b"/><circle cx="25" cy="12" r="9" fill="#f79e1b" fill-opacity="0.85"/></svg></span></button>
+        </div>
+
+        <!-- Mobile Money -->
+        <div id="mobilePanel">
+          <div class="wallet-field">
+            <label for="payerName">Full name</label>
+            <input type="text" id="payerName" placeholder="Your name">
+          </div>
+          <div class="wallet-field">
+            <label for="payerPhone">Mobile Money number</label>
+            <input type="tel" id="payerPhone" placeholder="0241234567" maxlength="10" inputmode="tel">
+          </div>
+          <div class="wallet-field">
+            <label for="payerNetwork">Network</label>
+            <select id="payerNetwork">
+              <option value="MTN">MTN MoMo</option>
+              <option value="Telecel">Telecel Cash</option>
+              <option value="AT">AT Money</option>
+            </select>
+          </div>
+          <button type="button" class="wallet-pay-btn" id="payMobileBtn"><i class="fa-solid fa-mobile-screen"></i> Pay GH₵ <span class="pay-amount-echo">50.00</span> with <span class="m-paystack">Paystack</span></button>
+        </div>
+
+        <!-- Card -->
+        <div id="cardPanel" style="display:none;">
+          <div class="pay-card-preview" aria-hidden="true">
+            <div class="pc-top"><span class="pc-chip"></span><span class="pc-brand" id="payCardBrand"></span></div>
+            <div class="pc-num" id="payCardNum">•••• •••• •••• ••••</div>
+            <div class="pc-row"><span id="payCardName">YOUR NAME</span><span>Visa / Mastercard</span></div>
+          </div>
+          <div class="wallet-field">
+            <label for="cardName">Name on card</label>
+            <input type="text" id="cardName" placeholder="e.g. Ama Serwaa" autocomplete="cc-name">
+          </div>
+          <div class="wallet-field">
+            <label for="cardNumber">Card number</label>
+            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric" autocomplete="cc-number">
+            <p class="wallet-brand" id="cardBrand"></p>
+          </div>
+          <div class="wallet-card-row">
+            <div class="wallet-field">
+              <label for="cardExpiry">Expiry (MM/YY)</label>
+              <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" inputmode="numeric" autocomplete="cc-exp">
+            </div>
+            <div class="wallet-field">
+              <label for="cardCvc">CVC</label>
+              <input type="password" id="cardCvc" placeholder="123" maxlength="4" inputmode="numeric" autocomplete="cc-csc">
+            </div>
+          </div>
+          <button type="button" class="wallet-pay-btn" id="payCardBtn"><i class="fa-solid fa-lock"></i> Pay GH₵ <span class="pay-amount-echo">50.00</span> securely with <span class="m-paystack">Paystack</span></button>
+        </div>
+
+        <div class="wallet-demo-panel" id="walletDemoPanel" style="display:none;">
+          <p id="walletDemoText"></p>
+          <div class="wallet-demo-actions">
+            <input type="text" id="walletDemoRef" placeholder="Paystack reference e.g. JE-TOPUP-…" autocomplete="off" style="flex:1 1 200px;padding:11px 13px;border-radius:10px;">
+            <button type="button" class="wallet-demo-confirm" id="walletDemoConfirm">Verify payment</button>
+            <button type="button" class="wallet-demo-cancel" id="walletDemoCancel">Cancel</button>
+          </div>
+        </div>
+
+        <p class="wallet-status" id="walletStatus"></p>
+        <p class="secured-tag"><i class="fa-solid fa-shield-halved"></i> Secured by Paystack · Max top-up GH₵ 20,000</p>
+      </section>
+
+      <!-- Redeem code (codes are created by the admin only) -->
+      <section class="wallet-panel">
+        <h2><i class="fa-solid fa-ticket"></i> Redeem a code</h2>
+        <p class="panel-sub">Enter a wallet-credit code from Jabal Eatery. It becomes promo credit — usable only to buy food, and it cannot be withdrawn. Each code works once per account.</p>
+        <div class="redeem-row">
+          <input type="text" id="redeemCodeInput" placeholder="e.g. JABAL-XXXXX" autocomplete="off">
+          <button type="button" class="redeem-btn" id="redeemCouponBtn">Redeem</button>
+        </div>
+        <p class="wallet-status" id="redeemMessage"></p>
+      </section>
+
+      <!-- History -->
+      <section class="wallet-panel">
+        <h2><i class="fa-solid fa-clock-rotate-left"></i> Transaction history</h2>
+        <p class="panel-sub">Top-ups, promo redemptions and payments.</p>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <p class="withdrawal-note">Promo credit can only be spent on food. To withdraw a cash wallet balance, please <a href="contact-us.html">contact support</a>.</p>
+    </div>
+
     <div id="authRequired" style="display:none;" class="auth-required">
       <p>Please <a href="home.html">sign in</a> to view your wallet.</p>
     </div>
   </div>
 
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const user = JSON.parse(localStorage.getItem("jabalUser") || "null");
+      const $ = (id) => document.getElementById(id);
+      const cfg = window.JABAL_CONFIG || {};
+      let user = JSON.parse(localStorage.getItem("jabalUser") || "null");
+
       if (!user) {
-        document.getElementById("walletContent").style.display = "none";
-        document.getElementById("authRequired").style.display = "block";
+        $("authRequired").style.display = "block";
         return;
       }
+      $("walletContent").style.display = "block";
 
-      function balanceKey() {
-        return user?.id ? `jabalBalance_${user.id}` : "jabalBalance_guest";
+      const cashKey = () => "jabalBalance_" + user.id;
+      const promoKey = () => "jabalPromoBalance_" + user.id;
+      const historyKey = () => "jabalBalanceHistory_" + user.id;
+      const getCash = () => Number(localStorage.getItem(cashKey()) || 0);
+      const getPromo = () => Number(localStorage.getItem(promoKey()) || 0);
+      const setCash = (v) => localStorage.setItem(cashKey(), Number(v).toFixed(2));
+      const setPromo = (v) => localStorage.setItem(promoKey(), Number(v).toFixed(2));
+      function addHistory(type, amount) {
+        const list = JSON.parse(localStorage.getItem(historyKey()) || "[]");
+        list.unshift({ type, amount: Number(amount), date: new Date().toISOString() });
+        localStorage.setItem(historyKey(), JSON.stringify(list.slice(0, 50)));
       }
-      function getBalance() {
-        return Number(localStorage.getItem(balanceKey()) || 0);
+      function money(n) { return Number(n || 0).toFixed(2); }
+
+      function renderHistory() {
+        const list = JSON.parse(localStorage.getItem(historyKey()) || "[]");
+        const wrap = $("historyList");
+        if (!list.length) { wrap.innerHTML = '<p class="history-empty">No transactions yet.</p>'; return; }
+        wrap.innerHTML = list.map((item) => {
+          const isPlus = item.type === "deposit" || item.type === "promo";
+          const label = item.type === "withdraw" ? "Payment" : (item.type === "promo" ? "Promo redemption" : "Top-up");
+          return '<div class="history-item"><div><div class="history-type">' + label + '</div>' +
+            '<div class="history-date">' + new Date(item.date).toLocaleString() + '</div></div>' +
+            '<span class="history-amount ' + (isPlus ? "plus" : "minus") + '">' + (isPlus ? "+" : "-") + "GH₵ " + money(item.amount) + "</span></div>";
+        }).join("");
       }
-      function setBalance(v) {
-        localStorage.setItem(balanceKey(), Number(v).toFixed(2));
+      function refreshBalances() {
+        $("cashBalance").textContent = money(getCash());
+        $("promoBalance").textContent = money(getPromo());
+        renderHistory();
+      }
+      refreshBalances();
+
+      /* ----- Method tabs + amount chips ----- */
+      let method = new URLSearchParams(location.search).get("method") === "card" ? "card" : "mobile";
+      function setMethod(m) {
+        method = m;
+        document.querySelectorAll(".method-tab").forEach(b => b.classList.toggle("active", b.dataset.method === m));
+        $("mobilePanel").style.display = m === "mobile" ? "block" : "none";
+        $("cardPanel").style.display = m === "card" ? "block" : "none";
+        $("walletDemoPanel").style.display = "none";
+      }
+      document.querySelectorAll(".method-tab").forEach(b => b.addEventListener("click", () => setMethod(b.dataset.method)));
+      setMethod(method);
+
+      $("amountChips").addEventListener("click", (e) => {
+        const chip = e.target.closest(".amount-chip");
+        if (!chip) return;
+        $("depositAmount").value = chip.dataset.amt;
+        document.querySelectorAll(".amount-chip").forEach(c => c.classList.toggle("active", c === chip));
+      });
+
+      function paintAmountEcho(){ const a = Number($("depositAmount").value)||0; document.querySelectorAll(".pay-amount-echo").forEach(e=>e.textContent = a.toFixed(2)); }
+      $("depositAmount").addEventListener("input", paintAmountEcho);
+      document.querySelectorAll(".amount-chip").forEach(c=>c.addEventListener("click", ()=>setTimeout(paintAmountEcho,0)));
+      paintAmountEcho();
+      function setStatus(msg, type) {
+        const el = $("walletStatus");
+        el.textContent = msg || "";
+        el.className = "wallet-status " + (type || "");
+      }
+      function getAmount() {
+        const a = Number($("depositAmount").value) || 0;
+        if (a < 1) { setStatus("Enter at least GH₵ 1.", "error"); return null; }
+        if (a > 20000) { setStatus("Maximum top-up is GH₵ 20,000.", "error"); return null; }
+        return a;
+      }
+      function paystackLink() {
+        const pricing = JSON.parse(localStorage.getItem("jabalPricing") || "{}");
+        return pricing.paystackLink || cfg.paystackPaymentPage || "";
+      }
+      function creditWallet(amount) {
+        setCash(getCash() + amount);
+        addHistory("deposit", amount);
+        refreshBalances();
+        setStatus("✅ Top-up successful — GH₵ " + money(amount) + " added to your wallet.", "ok");
       }
 
-      function updateBalanceUI() {
-        const bal = getBalance();
-        document.getElementById("balanceAmount").textContent = bal.toFixed(2);
+      let pendingDemoAmount = null;
+      function startPayment(m, amount) {
+        $("walletDemoPanel").style.display = "none";
+        if (cfg.paystackPublicKey) {
+          const channels = m === "mobile" ? ["mobile_money"] : ["card"];
+          const script = document.createElement("script");
+          script.src = "https://js.paystack.co/v1/inline.js";
+          script.onload = () => {
+            const handler = window.PaystackPop.setup({
+              key: cfg.paystackPublicKey,
+              email: user.email || "customer@jabaleatery.com",
+              amount: Math.round(amount * 100),
+              currency: "GHS",
+              ref: "JE-TOPUP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+              channels: channels,
+              callback: (response) => {
+                const ref = (response && response.reference) || "";
+                setStatus("Verifying GH₵ " + money(amount) + " with Paystack…");
+                window.JabalPaystack.verify(ref, amount).then(() => creditWallet(amount))
+                  .catch(err => setStatus(err.message + " Wallet NOT credited.", "error"));
+              },
+              onClose: () => setStatus("Payment window closed — wallet not topped up.", "error")
+            });
+            handler.openIframe();
+          };
+          document.head.appendChild(script);
+        } else {
+          // Demo mode (no Paystack key yet): open the payment page, then confirm.
+          pendingDemoAmount = amount;
+          $("walletDemoText").textContent =
+            "A Paystack payment page has been opened for exactly GH₵ " + money(amount) +
+            " (you cannot change the amount there). Pay there, then paste your Paystack reference and tap “Verify payment” — your wallet is credited only after Paystack confirms the correct amount.";
+          $("walletDemoPanel").style.display = "block";
+          $("walletDemoPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+          if (paystackLink()) window.open(paystackLink(), "_blank");
+        }
       }
+      $("walletDemoConfirm").onclick = () => {
+        if (!pendingDemoAmount) return;
+        const ref = ($("walletDemoRef").value || "").trim();
+        if (!ref) { setStatus("Enter your Paystack payment reference first.", "error"); return; }
+        const amt = pendingDemoAmount;
+        setStatus("Verifying GH₵ " + money(amt) + " with Paystack…");
+        window.JabalPaystack.verify(ref, amt).then(() => {
+          $("walletDemoPanel").style.display = "none";
+          pendingDemoAmount = null;
+          creditWallet(amt);
+        }).catch(err => setStatus(err.message + " Wallet NOT credited.", "error"));
+      };
+      $("walletDemoCancel").onclick = () => {
+        pendingDemoAmount = null;
+        $("walletDemoPanel").style.display = "none";
+        setStatus("Top-up cancelled.", "error");
+      };
 
-      updateBalanceUI();
+      // Prefill Mobile Money identity from the account
+      $("payerName").value = user.name || "";
+      $("payerPhone").value = user.phone || "";
 
-      document
-        .getElementById("redeemCouponBtn")
-        ?.addEventListener("click", () => {
-          const input = document.getElementById("redeemCodeInput");
-          const msgEl = document.getElementById("redeemMessage");
-          const code = input?.value?.trim().toUpperCase();
-          if (!code) {
-            msgEl.textContent = "Enter a coupon code.";
-            msgEl.style.color = "#dc2626";
-            return;
-          }
-          const coupons = JSON.parse(localStorage.getItem("jabalCoupons") || "[]");
-          const c = coupons.find(x => x.code === code);
-          if (!c) {
-            msgEl.textContent = "Invalid or already used coupon.";
-            msgEl.style.color = "#dc2626";
-            return;
-          }
-          const credit = c.value || 50;
-          setBalance(getBalance() + credit);
-          msgEl.textContent =
-            "Coupon redeemed! GH₵" + credit.toFixed(2) + " added to your wallet.";
-          msgEl.style.color = "#22c55e";
-          if (input) input.value = "";
-          updateBalanceUI();
-        });
+      $("payMobileBtn").addEventListener("click", () => {
+        const amount = getAmount(); if (!amount) return;
+        const name = $("payerName").value.trim();
+        const phone = $("payerPhone").value.replace(/\D/g, "");
+        if (!name) { setStatus("Enter your full name.", "error"); $("payerName").focus(); return; }
+        if (!/^0\d{9}$/.test(phone)) { setStatus("Enter a valid 10-digit Mobile Money number starting with 0.", "error"); $("payerPhone").focus(); return; }
+        // Keep account details in sync if the customer corrected them
+        if (name !== user.name || phone !== user.phone) {
+          const users = JSON.parse(localStorage.getItem("jabalUsers") || "[]");
+          const idx = users.findIndex(u => u.id === user.id);
+          if (idx >= 0) { users[idx].name = name; users[idx].phone = phone; localStorage.setItem("jabalUsers", JSON.stringify(users)); }
+          user = { ...user, name, phone };
+          localStorage.setItem("jabalUser", JSON.stringify(user));
+        }
+        startPayment("mobile", amount);
+      });
+
+      // Card formatting: spaces every 4 digits, MM/YY, brand detection
+      const cardNum = $("cardNumber");
+      cardNum.addEventListener("input", () => {
+        const v = cardNum.value.replace(/\D/g, "").slice(0, 16);
+        cardNum.value = v.replace(/(.{4})/g, "$1 ").trim();
+        $("cardBrand").textContent = v.startsWith("4") ? "Visa" : (v.startsWith("5") ? "Mastercard" : "");
+      });
+      const cardExp = $("cardExpiry");
+      cardExp.addEventListener("input", () => {
+        let v = cardExp.value.replace(/\D/g, "").slice(0, 4);
+        if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
+        cardExp.value = v;
+      });
+
+      $("payCardBtn").addEventListener("click", () => {
+        const amount = getAmount(); if (!amount) return;
+        if (!$("cardName").value.trim()) { setStatus("Enter the name on the card.", "error"); $("cardName").focus(); return; }
+        const digits = cardNum.value.replace(/\D/g, "");
+        const brand = window.JabalCards ? JabalCards.detectBrand(digits) : "";
+        if (!brand) { setStatus("We accept Visa and Mastercard only.", "error"); cardNum.focus(); return; }
+        if (digits.length !== 16 || !(window.JabalCards && JabalCards.luhnOk(digits))) { setStatus("That " + brand + " number looks incorrect — please check it.", "error"); cardNum.focus(); return; }
+        if (!/^\d{2}\/\d{2}$/.test(cardExp.value)) { setStatus("Enter the card expiry (MM/YY).", "error"); cardExp.focus(); return; }
+        const _mm = parseInt(cardExp.value.slice(0,2),10), _yy = 2000 + parseInt(cardExp.value.slice(3,5),10);
+        if (_mm < 1 || _mm > 12 || new Date(_yy, _mm, 0) < new Date()) { setStatus("That card has expired.", "error"); cardExp.focus(); return; }
+        if ($("cardCvc").value.replace(/\D/g, "").length < 3) { setStatus("Enter the 3-digit CVC.", "error"); $("cardCvc").focus(); return; }
+        startPayment("card", amount);
+      });
+
+      /* ----- Redeem code (admin-created wallet credits) ----- */
+      $("redeemCouponBtn").addEventListener("click", () => {
+        const msg = $("redeemMessage");
+        const code = ($("redeemCodeInput").value || "").trim().toUpperCase();
+        msg.className = "wallet-status error";
+        if (!code) { msg.textContent = "Enter a coupon code."; return; }
+        const coupons = JSON.parse(localStorage.getItem("jabalCoupons") || "[]");
+        const idx = coupons.findIndex(x => x.code === code);
+        if (idx < 0) { msg.textContent = "Invalid code. Check the spelling and try again."; return; }
+        const c = coupons[idx];
+        if (c.expiresAt && new Date(c.expiresAt) < new Date()) { msg.textContent = "This code has expired."; return; }
+        // Percent-off codes are for checkout only — they are NOT wallet money.
+        if (!(c.type === "credit" || c.value)) {
+          msg.textContent = "This is a " + (c.discount || "") + "% discount code — apply it at checkout instead. It can't be turned into wallet credit.";
+          return;
+        }
+        c.usedBy = c.usedBy || [];
+        if (c.usedBy.includes(user.id)) { msg.textContent = "You have already redeemed this code."; return; }
+        const credit = Number(c.value) || 0;
+        if (credit <= 0) { msg.textContent = "This code has no credit value."; return; }
+        c.usedBy.push(user.id);
+        c.usedCount = (c.usedCount || 0) + 1;
+        coupons[idx] = c;
+        localStorage.setItem("jabalCoupons", JSON.stringify(coupons));
+        setPromo(getPromo() + credit);
+        addHistory("promo", credit);
+        $("redeemCodeInput").value = "";
+        msg.className = "wallet-status ok";
+        msg.textContent = "✅ Code redeemed — GH₵ " + money(credit) + " promo credit added. It can only be used to buy food.";
+        refreshBalances();
+      });
+      $("redeemCodeInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); $("redeemCouponBtn").click(); }
+      });
     });
   </script>
+  <script src="jabal-fix.js"></script>
 </body>
 </html>

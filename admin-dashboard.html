@@ -174,8 +174,15 @@
       .adm-sidebar-label { display: none; }
     }
   </style>
+  <link rel="stylesheet" href="liquid.css">
+  <link rel="stylesheet" href="jabal-fix.css">
 </head>
 <body>
+<script id="jabalAdminGate">
+  // Merged admin flow: admin.html (sign-in, .env credentials) -> here.
+  (function(){ try{ var a = JSON.parse(localStorage.getItem("jabalAdmin")||"null"); if(!a || !a.isAdmin){ location.replace("admin.html"); } }catch(e){ location.replace("admin.html"); } })();
+</script>
+
 
 <header class="adm-header">
   <div class="adm-logo">🍴 JABAL ADMIN</div>
@@ -300,10 +307,16 @@
     <!-- COUPONS -->
     <section class="adm-section" id="section-coupons">
       <h2 class="section-title">Coupons</h2>
-      <p class="section-sub">Generate and manage promotional coupon codes</p>
+      <p class="section-sub">Generate codes only you can create. Percent codes discount checkout; wallet-credit codes add promo credit (food only, not withdrawable) when a customer redeems them on the Wallet page.</p>
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;max-width:480px;margin-bottom:24px;">
         <div class="form-grid">
-          <div class="form-group"><label class="form-label">Discount %</label><input type="number" id="couponDiscountInput" class="form-input" min="1" max="100" value="20"></div>
+          <div class="form-group"><label class="form-label">Code type</label>
+            <select id="couponTypeInput" class="form-input">
+              <option value="percent">% off at checkout</option>
+              <option value="credit">Wallet credit GH₵ (food only)</option>
+            </select></div>
+          <div class="form-group" id="couponDiscountGroup"><label class="form-label">Discount %</label><input type="number" id="couponDiscountInput" class="form-input" min="1" max="100" value="20"></div>
+          <div class="form-group" id="couponCreditGroup" style="display:none;"><label class="form-label">Credit amount (GH₵)</label><input type="number" id="couponCreditInput" class="form-input" min="1" value="50"></div>
           <div class="form-group"><label class="form-label">Expiry (Days)</label><input type="number" id="couponExpiryInput" class="form-input" min="1" value="7"></div>
           <div class="form-group"><label class="form-label">Custom Code (optional)</label><input type="text" id="couponCustomCode" class="form-input" placeholder="Leave blank to auto-generate" maxlength="12"></div>
         </div>
@@ -867,7 +880,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const expired = c.expiresAt && new Date() > new Date(c.expiresAt);
       return `<tr>
         <td><span class="coupon-chip" style="font-size:0.78rem;padding:4px 12px;">${c.code}</span></td>
-        <td><span class="tag tag-yellow">${c.discount}% off</span></td>
+        <td><span class="tag tag-yellow">${(c.type === "credit" || c.value) ? ("GH₵" + (c.value || 0) + " credit") : (c.discount + "% off")}</span></td>
         <td style="color:var(--muted);font-size:0.78rem;">${c.createdAt?new Date(c.createdAt).toLocaleDateString():"—"}</td>
         <td style="color:var(--muted);font-size:0.78rem;">${exp}</td>
         <td><span class="tag ${expired?"tag-red":"tag-green"}">${expired?"Expired":"Active"}</span></td>
@@ -894,12 +907,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const existing = JSON.parse(localStorage.getItem("jabalCoupons")||"[]");
     if (existing.some(c=>c.code===code)) { toast("Code already exists, try another", "error"); return; }
     const expiresAt = new Date(Date.now()+days*86400000).toISOString();
-    existing.push({ code, discount, createdAt:new Date().toISOString(), expiresAt });
+    const couponType = (document.getElementById("couponTypeInput") || {}).value || "percent";
+    if (couponType === "credit") {
+      const creditAmount = Number(document.getElementById("couponCreditInput").value) || 50;
+      existing.push({ code, type:"credit", value:creditAmount, discount:0, createdAt:new Date().toISOString(), expiresAt, usedBy:[] });
+    } else {
+      existing.push({ code, type:"percent", discount, createdAt:new Date().toISOString(), expiresAt, usedBy:[] });
+    }
     localStorage.setItem("jabalCoupons", JSON.stringify(existing));
     document.getElementById("couponDisplay").textContent = code;
     document.getElementById("couponResult").style.display = "block";
     document.getElementById("couponCustomCode").value = "";
     loadCoupons(); toast("Coupon generated ✓");
+  });
+  const couponTypeSel = document.getElementById("couponTypeInput");
+  if (couponTypeSel) couponTypeSel.addEventListener("change", () => {
+    const isCredit = couponTypeSel.value === "credit";
+    document.getElementById("couponCreditGroup").style.display = isCredit ? "" : "none";
+    document.getElementById("couponDiscountGroup").style.display = isCredit ? "none" : "";
   });
   document.getElementById("copyCouponBtn").addEventListener("click", () => {
     const code = document.getElementById("couponDisplay").textContent;
@@ -927,5 +952,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
+  <script src="jabal-fix.js"></script>
 </body>
 </html>

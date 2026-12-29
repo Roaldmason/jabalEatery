@@ -611,32 +611,27 @@ document.addEventListener("DOMContentLoaded", () => {
       if (emailEl) emailEl.value = currentUser.email || "";
       if (phoneEl) phoneEl.value = currentUser.phone || "";
     }
+    // Checkout now lives on its own page (checkout.html).
+    // The old modal was scrapped — keep the sign-in / empty-cart gates here.
     document.addEventListener(
       "click",
       e => {
-        const btn = e.target.closest("#checkoutBtn, .checkout-btn");
-        if (!btn || !checkoutModal) return;
-        e.preventDefault();
+        const btn = e.target.closest("#checkoutBtn");
+        if (!btn) return;
+        cart = JSON.parse(localStorage.getItem("cart") || "[]");
+        if (!cart.length) {
+          e.preventDefault();
+          alert("Your cart is empty. Add something tasty first!");
+          return;
+        }
         if (!isLoggedIn) {
+          e.preventDefault();
           alert("Please sign in to checkout.");
           showAuth("signin");
           return;
         }
-        if (!cart.length) {
-          alert("Your cart is empty.");
-          return;
-        }
-        couponApplied = false;
-        couponDiscountValue = 0;
-        if (couponCodeInput) couponCodeInput.value = "";
-        if (couponMessage) {
-          couponMessage.textContent = "";
-          couponMessage.className = "coupon-msg";
-        }
-        prefillCheckout();
-        updatePaymentFields();
-        updateCheckoutSummary();
-        checkoutModal.classList.add("active");
+        e.preventDefault();
+        window.location.href = "checkout.html";
       },
       true
     );
@@ -1076,69 +1071,27 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Forgot password (local only)
+    // Forgot password — sends a reset e-mail (auth-ui.js); no prompt() boxes.
     if (forgotPasswordForm && resetEmail) {
       forgotPasswordForm.addEventListener("submit", e => {
         e.preventDefault();
         const email = resetEmail.value.trim().toLowerCase();
-        if (!email) {
-          alert("Enter your registered email.");
-          return;
-        }
+        if (!email) { alert("Enter your registered email."); return; }
         const users = loadUsers();
         const user = users.find(u => u.email === email);
-        if (!user) {
-          alert("No account found.");
-          return;
+        if (!user) { alert("No account found with that email."); return; }
+        if (window.jabalSendResetLink) {
+          window.jabalSendResetLink(email, user.name)
+            .then(() => alert("Password reset link sent to " + email + ". Check your inbox & spam. Note: finishing the reset page needs the backend — see CHANGES_DOCUMENTATION.md."))
+            .catch(() => alert("Could not send the reset email right now. Please try again."));
+        } else {
+          alert("Email service is not loaded on this page yet.");
         }
-        const newPw = prompt(
-          "Enter a new password (min 8 characters). This is a demo-only reset."
-        );
-        if (!newPw || newPw.length < 8) {
-          alert("Password not changed.");
-          return;
-        }
-        user.password = newPw;
-        saveUsers(users);
-        alert("Password updated. Login is still OTP-based only for now.");
-        showAuth("signin");
       });
     }
 
-    // Google mock sign-in
-    if (googleBtns.length) {
-      googleBtns.forEach(btn =>
-        btn.addEventListener("click", () => {
-          const name = prompt("Google name (demo only):", "Google User");
-          const email = prompt(
-            "Google email (demo only):",
-            "user@gmail.com"
-          )?.toLowerCase();
-          if (!name || !email) return;
-          const users = loadUsers();
-          let user = users.find(u => u.email === email);
-          if (!user) {
-            user = {
-              id: "g-" + Date.now().toString(36),
-              name,
-              email,
-              phone: "",
-              googleAccount: true,
-              password: "",
-              isAdmin: false,
-              referralId: generateReferralId(users)
-            };
-            users.push(user);
-            saveUsers(users);
-          }
-          setAuthState(user);
-          updateBalanceUI();
-          applyUserHeader();
-          hideAuth();
-          alert(`Signed in as ${user.name} (Google demo).`);
-        })
-      );
-    }
+    // Google / Apple sign-in are handled by auth-ui.js (real SDK flows
+    // when config.js keys are set). This old prompt()-based mock was removed.
 
     /* ---------- HEADER PROFILE & WALLET ---------- */
     function applyUserHeader() {
@@ -1179,12 +1132,16 @@ document.addEventListener("DOMContentLoaded", () => {
     updateBalanceUI();
 
     if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        clearAuthState();
-        localStorage.removeItem("jabalAdmin");
-        applyUserHeader();
-        updateBalanceUI();
-        alert("You have been logged out.");
+      logoutBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        const doLogout = () => {
+          clearAuthState();
+          localStorage.removeItem("jabalAdmin");
+          applyUserHeader();
+          updateBalanceUI();
+        };
+        if (window.jabalConfirmLogout) window.jabalConfirmLogout(doLogout);
+        else if (confirm("Log out of Jabal Eatery?")) doLogout();
       });
     }
     if (userProfile && profileMenu) {
@@ -1232,7 +1189,7 @@ document.addEventListener("DOMContentLoaded", () => {
           showAuth("signin");
           return;
         }
-        window.location.href = "deposit.html";
+        window.location.href = "wallet.html";
       });
     }
     if (balanceModal) {
@@ -1280,42 +1237,52 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    /* ---------- FAVORITES HEARTS ---------- */
+    /* ---------- FAVORITES (bookmark icon) ---------- */
+    const BOOKMARK_SVG =
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="__FILL__" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg>';
     function favKey() {
-      return "jabalFavorites_" + (currentUser?.id || "guest");
+      // Re-read the user each time so favourites follow sign-in/out
+      const u = JSON.parse(localStorage.getItem("jabalUser") || "null");
+      return "jabalFavorites_" + (u?.id || currentUser?.id || "guest");
     }
     function getFavs() {
-      return JSON.parse(localStorage.getItem(favKey()) || "[]");
+      try { return JSON.parse(localStorage.getItem(favKey()) || "[]"); } catch (e) { return []; }
     }
     function setFavs(list) {
       localStorage.setItem(favKey(), JSON.stringify(list));
     }
-    document.querySelectorAll(".product-details").forEach(card => {
-      const name =
-        card.getAttribute("data-name") ||
-        card.querySelector("h2")?.textContent.trim();
-      if (!name) return;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "fav-heart-btn";
-      btn.style.cssText =
-        "position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1rem;z-index:2;";
+    function paintFavBtn(btn, saved) {
+      btn.classList.toggle("saved", saved);
+      btn.setAttribute("aria-pressed", saved ? "true" : "false");
+      btn.title = saved ? "Saved to favourites" : "Save to favourites";
+      btn.innerHTML = BOOKMARK_SVG.replace("__FILL__", saved ? "currentColor" : "none");
+    }
+    // Idempotent: safe to call again for cards injected later (admin items)
+    window.jabalInitFavBtns = function () {
       const favs = getFavs();
-      btn.textContent = favs.includes(name) ? "❤️" : "🤍";
-      const imgWrap = card.querySelector(".product-image");
-      if (imgWrap) {
-        if (getComputedStyle(imgWrap).position === "static") {
-          imgWrap.style.position = "relative";
+      document.querySelectorAll(".product-details").forEach(card => {
+        const name =
+          card.getAttribute("data-name") ||
+          card.querySelector("h2")?.textContent.trim();
+        if (!name) return;
+        let btn = card.querySelector(".fav-bookmark-btn");
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "fav-bookmark-btn";
+          const imgWrap = card.querySelector(".product-image") || card;
+          imgWrap.appendChild(btn);
         }
-        imgWrap.appendChild(btn);
-      }
-    });
+        paintFavBtn(btn, favs.includes(name));
+      });
+    };
+    window.jabalInitFavBtns();
     document.addEventListener("click", e => {
-      const heart = e.target.closest(".fav-heart-btn");
-      if (!heart) return;
+      const btn = e.target.closest(".fav-bookmark-btn, .fav-heart-btn");
+      if (!btn) return;
       e.preventDefault();
       e.stopPropagation();
-      const card = heart.closest(".product-details");
+      const card = btn.closest(".product-details");
       if (!card) return;
       const name =
         card.getAttribute("data-name") ||
@@ -1325,13 +1292,18 @@ document.addEventListener("DOMContentLoaded", () => {
       if (favs.includes(name)) favs = favs.filter(x => x !== name);
       else favs.push(name);
       setFavs(favs);
-      heart.textContent = favs.includes(name) ? "❤️" : "🤍";
+      document.querySelectorAll(".product-details").forEach(c => {
+        const n = c.getAttribute("data-name") || c.querySelector("h2")?.textContent.trim();
+        const b = c.querySelector(".fav-bookmark-btn");
+        if (b && n === name) paintFavBtn(b, favs.includes(n));
+      });
     });
 
-    /* ---------- PRODUCT CARD NAV ---------- */
-    document.querySelectorAll(".product-clickable").forEach(el => {
-      el.addEventListener("click", e => {
-        if (e.target.closest(".fav-heart-btn") || e.target.closest(".cart-btn")) return;
+    /* ---------- PRODUCT CARD NAV (delegated: works for admin-injected cards too) ---------- */
+    document.addEventListener("click", e => {
+      const el = e.target.closest(".product-clickable");
+      if (el) {
+        if (e.target.closest(".fav-bookmark-btn, .fav-heart-btn") || e.target.closest(".cart-btn")) return;
         const card = el.closest(".product-details");
         if (!card) return;
         const name = encodeURIComponent(
@@ -1347,7 +1319,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (name) {
           window.location.href = `product-detail.html?name=${name}&price=${price}&image=${img}&desc=${desc}`;
         }
-      });
+      }
     });
 
     /* ---------- KEYBOARD ESC ---------- */

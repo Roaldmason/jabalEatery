@@ -243,4 +243,4 @@
 #forgotPassword, #backToSignin { color: rgba(255,255,255,.65); text-decoration: underline; cursor: pointer; font-size: 0.79rem; display: block; margin-bottom: 10px; }
 
 /* ---------- Dark mode ---------- */
-body.dark .auth-modal { background: linear-gradient(155deg, #7f1d1d 0%, #450a0a 100%); }
+body.dark .auth-modal { background: linear-gradient(155deg, #b5122f 0%, #450a0a 100%); }

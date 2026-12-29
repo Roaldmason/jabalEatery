@@ -1,3 +1,11 @@
+/* ============================================================
+   NOTE (see CHANGES_DOCUMENTATION.md §B): this file is an unused
+   ESM skeleton. It imports ./routes, ./config and ./middleware
+   files that do not exist in this repo, and package.json runs
+   server.js instead — so this file is never executed by any
+   page. It was left in place (not deleted) pending the backend
+   restructure; do not run it as-is.
+   ============================================================ */
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
