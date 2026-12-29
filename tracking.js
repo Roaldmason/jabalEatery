@@ -78,7 +78,7 @@
     var route = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: "#b9a7ad", weight: 5, opacity: .8 }).addTo(map);
     var doneRoute = L.polyline([[from.lat, from.lng], [to.lat, to.lng]], { color: "#16a34a", weight: 5, opacity: .95 }).addTo(map);
 
-    L.marker([from.lat, from.lng], { icon: pin("J", "#c41e3a") })
+    L.marker([from.lat, from.lng], { icon: pin("J", "#ff0000") })
       .addTo(map).bindPopup("<strong>Jabal Eatery</strong><br>Restaurant");
     L.marker([to.lat, to.lng], { icon: pin("⌂", "#111827") })
       .addTo(map).bindPopup("<strong>Delivery address</strong><br>" + (order.address || "Your address"));

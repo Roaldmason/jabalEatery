@@ -110,7 +110,7 @@
 .referral-input-group input { flex:1; }
 .referral-status { font-weight: 700; font-size: 1rem; }
 .referral-status.valid  { color: #4ade80; }
-.referral-status.invalid { color: #f87171; }
+.referral-status.invalid { color: #ff0000; }
 
 /* ---------- Checkbox ---------- */
 .auth-row { margin-bottom: 14px; }
@@ -243,4 +243,4 @@
 #forgotPassword, #backToSignin { color: rgba(255,255,255,.65); text-decoration: underline; cursor: pointer; font-size: 0.79rem; display: block; margin-bottom: 10px; }
 
 /* ---------- Dark mode ---------- */
-body.dark .auth-modal { background: linear-gradient(155deg, #b5122f 0%, #450a0a 100%); }
+body.dark .auth-modal { background: linear-gradient(155deg, #ff0000 0%, #450a0a 100%); }

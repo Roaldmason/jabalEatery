@@ -11,7 +11,7 @@
     /* ==================== CSS VARIABLES / DARK & LIGHT ==================== */
     :root {
       --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a; --border: #2e3348;
-      --accent: #f59e0b; --accent2: #10b981; --accent3: #6366f1; --accent4: #ef4444;
+      --accent: #f59e0b; --accent2: #10b981; --accent3: #6366f1; --accent4: #ff0000;
       --text: #f1f5f9; --muted: #94a3b8; --sidebar-w: 248px;
     }
     body.light-mode {
@@ -19,15 +19,15 @@
       --text: #0f172a; --muted: #64748b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; transition: background .2s, color .2s; }
+    body { font-family: Calibri, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; transition: background .2s, color .2s; }
 
     /* Header */
     .adm-header { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 100; flex-shrink: 0; transition: background .2s, border-color .2s; }
-    .adm-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--accent); letter-spacing: 1px; }
+    .adm-logo { font-family: 'Calibri', serif; font-size: 1.1rem; color: var(--accent); letter-spacing: 1px; }
     .adm-header-nav { display: flex; gap: 10px; align-items: center; }
     .adm-header-nav a { text-decoration: none; color: var(--muted); font-size: 0.85rem; font-weight: 500; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); transition: all .2s; }
     .adm-header-nav a:hover { color: var(--text); border-color: var(--accent); }
-    .dark-toggle-btn { padding: 6px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); cursor: pointer; font-size: 0.85rem; font-weight: 600; font-family: 'DM Sans', sans-serif; transition: all .2s; }
+    .dark-toggle-btn { padding: 6px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); cursor: pointer; font-size: 0.85rem; font-weight: 600; font-family: Calibri, sans-serif; transition: all .2s; }
     .dark-toggle-btn:hover { border-color: var(--accent); }
 
     /* Layout */
@@ -43,7 +43,7 @@
     /* Sections */
     .adm-section { display: none; }
     .adm-section.active { display: block; }
-    .section-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 5px; }
+    .section-title { font-family: 'Calibri', serif; font-size: 1.5rem; margin-bottom: 5px; }
     .section-sub { color: var(--muted); font-size: 0.84rem; margin-bottom: 22px; }
 
     /* Stat grid */
@@ -83,12 +83,12 @@
     /* Tags */
     .tag { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; }
     .tag-green { background: rgba(16,185,129,.12); color: #10b981; }
-    .tag-red { background: rgba(239,68,68,.12); color: #ef4444; }
+    .tag-red { background: rgba(239,68,68,.12); color: #ff0000; }
     .tag-yellow { background: rgba(245,158,11,.12); color: #f59e0b; }
     .tag-blue { background: rgba(99,102,241,.12); color: #818cf8; }
 
     /* Buttons */
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.855rem; font-weight: 600; font-family: 'DM Sans', sans-serif; transition: all .15s; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.855rem; font-weight: 600; font-family: Calibri, sans-serif; transition: all .15s; }
     .btn-primary { background: var(--accent); color: #000; }
     .btn-primary:hover { background: #d97706; }
     .btn-danger { background: rgba(239,68,68,.15); color: var(--accent4); border: 1px solid rgba(239,68,68,.2); }
@@ -100,7 +100,7 @@
     /* Forms */
     .form-group { margin-bottom: 14px; }
     .form-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .5px; }
-    .form-input, .form-select, .form-textarea { width: 100%; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.865rem; transition: border-color .15s; }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; color: var(--text); font-family: Calibri, sans-serif; font-size: 0.865rem; transition: border-color .15s; }
     .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--accent); }
     .form-select option { background: var(--surface); }
     .form-textarea { resize: vertical; min-height: 72px; }
@@ -110,7 +110,7 @@
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 500; display: none; backdrop-filter: blur(4px); align-items: center; justify-content: center; }
     .modal-overlay.open { display: flex; }
     .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 26px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
-    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin-bottom: 18px; }
+    .modal-title { font-family: 'Calibri', serif; font-size: 1.25rem; margin-bottom: 18px; }
     .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
 
     /* Product grid */
@@ -132,10 +132,10 @@
     .pricing-product-row:last-child { border-bottom: none; }
     .pricing-product-row img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: var(--surface2); flex-shrink: 0; }
     .pricing-product-name { flex: 1; font-weight: 600; font-size: 0.85rem; }
-    .pricing-input { width: 90px; padding: 6px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.855rem; text-align: center; font-family: 'DM Sans', sans-serif; }
+    .pricing-input { width: 90px; padding: 6px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.855rem; text-align: center; font-family: Calibri, sans-serif; }
     .pricing-input:focus { outline: none; border-color: var(--accent); }
-    .price-save-btn { padding: 6px 12px; border: none; border-radius: 7px; background: var(--accent); color: #000; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: 'DM Sans', sans-serif; }
-    .order-status-select { padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 0.73rem; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .price-save-btn { padding: 6px 12px; border: none; border-radius: 7px; background: var(--accent); color: #000; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: Calibri, sans-serif; }
+    .order-status-select { padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 0.73rem; cursor: pointer; font-family: Calibri, sans-serif; }
 
     /* Coupon */
     .coupon-chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; background: var(--surface2); border: 1px dashed var(--accent); border-radius: 9px; font-size: 0.95rem; font-weight: 700; letter-spacing: 3px; color: var(--accent); }
@@ -156,7 +156,7 @@
     .review-product { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: var(--surface2); border-radius: 99px; font-size: 0.7rem; font-weight: 700; color: var(--accent); margin-top: 8px; }
 
     /* User actions */
-    .user-action-btn { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 0.72rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s; }
+    .user-action-btn { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 0.72rem; cursor: pointer; font-family: Calibri, sans-serif; transition: all .15s; }
     .user-action-btn:hover { border-color: var(--accent); }
     .user-action-btn.danger { border-color: rgba(239,68,68,.3); color: var(--accent4); }
     .user-action-btn.danger:hover { background: var(--accent4); color: #fff; }
@@ -528,7 +528,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const mix = {}; orders.forEach(o => { const m=(o.paymentMethod||"other").toLowerCase(); mix[m]=(mix[m]||0)+Number(o.total||0); });
     const dc = document.getElementById("donutChart");
-    if (dc) new Chart(dc, { type:"doughnut", data:{ labels:Object.keys(mix), datasets:[{ data:Object.values(mix), backgroundColor:["#f59e0b","#10b981","#6366f1","#ef4444","#06b6d4"], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{color:"#94a3b8",font:{size:11},padding:12}}} } });
+    if (dc) new Chart(dc, { type:"doughnut", data:{ labels:Object.keys(mix), datasets:[{ data:Object.values(mix), backgroundColor:["#f59e0b","#10b981","#6366f1","#ff0000","#06b6d4"], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{color:"#94a3b8",font:{size:11},padding:12}}} } });
   })();
 
   function countReviews() {
@@ -545,12 +545,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const cats = {}; orders.forEach(o => (o.items||[]).forEach(it => { const c=it.category||"Other"; cats[c]=(cats[c]||0)+1; }));
     if(!Object.keys(cats).length) cats["No data"]=0;
     const bc = document.getElementById("barChart");
-    if (bc) new Chart(bc, { type:"bar", data:{ labels:Object.keys(cats), datasets:[{ label:"Orders", data:Object.values(cats), backgroundColor:["#f59e0b","#10b981","#6366f1","#ef4444","#06b6d4","#ec4899","#8b5cf6"], borderRadius:6, borderSkipped:false }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#94a3b8",font:{size:10}},grid:{color:"rgba(255,255,255,.04)"}}, y:{ticks:{color:"#94a3b8",font:{size:10}},grid:{color:"rgba(255,255,255,.04)"}} } } });
+    if (bc) new Chart(bc, { type:"bar", data:{ labels:Object.keys(cats), datasets:[{ label:"Orders", data:Object.values(cats), backgroundColor:["#f59e0b","#10b981","#6366f1","#ff0000","#06b6d4","#ec4899","#8b5cf6"], borderRadius:6, borderSkipped:false }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#94a3b8",font:{size:10}},grid:{color:"rgba(255,255,255,.04)"}}, y:{ticks:{color:"#94a3b8",font:{size:10}},grid:{color:"rgba(255,255,255,.04)"}} } } });
 
     const statuses = { Ordered:0, "In Transit":0, Delivered:0, Cancelled:0 };
     orders.forEach(o => { if(o.status==="delivered") statuses.Delivered++; else if(o.status==="cancelled") statuses.Cancelled++; else if(o.status==="movement") statuses["In Transit"]++; else statuses.Ordered++; });
     const pc = document.getElementById("pieChart");
-    if (pc) new Chart(pc, { type:"pie", data:{ labels:Object.keys(statuses), datasets:[{ data:Object.values(statuses), backgroundColor:["#f59e0b","#6366f1","#10b981","#ef4444"], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{color:"#94a3b8",font:{size:11},padding:12}}} } });
+    if (pc) new Chart(pc, { type:"pie", data:{ labels:Object.keys(statuses), datasets:[{ data:Object.values(statuses), backgroundColor:["#f59e0b","#6366f1","#10b981","#ff0000"], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{color:"#94a3b8",font:{size:11},padding:12}}} } });
 
     const dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
     const matrix = Array.from({length:8}, () => Array(7).fill(0));

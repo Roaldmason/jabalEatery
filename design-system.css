@@ -84,7 +84,7 @@
   min-width: 20px; height: 20px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #c41e3a;
+  background: #ff0000;
   color: #fff;
   font-size: 11px;
   font-weight: 800;
@@ -104,14 +104,14 @@ body.dark .floating-cart { color: #f5f5f5; background: #2a2a2a; }
 .profile-pic {
   width: 40px; height: 40px;
   border-radius: 50%;
-  background: #c41e3a;
+  background: #ff0000;
   color: #fff;
   font-weight: 800;
   font-size: 14px;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer;
   overflow: hidden;
-  border: 2px solid rgba(196,30,58,.25);
+  border: 2px solid rgba(255,0,0,.25);
 }
 .profile-menu {
   position: absolute;
@@ -141,7 +141,7 @@ body.dark .floating-cart { color: #f5f5f5; background: #2a2a2a; }
 body.dark .profile-menu { background: #232323; color: #f5f5f5; border-color: #3a3a3a; }
 body.dark .profile-menu li { color: #f5f5f5; }
 body.dark .profile-menu li:hover { background: #2e2e2e; }
-body.dark .profile-menu li#logoutBtn { color: #fca5a5; }
+body.dark .profile-menu li#logoutBtn { color: #ff0000; }
 
 .user-balance {
   margin: 0 !important;
@@ -209,29 +209,29 @@ body.dark .profile-menu li#logoutBtn { color: #fca5a5; }
   position: static !important;
   left: auto !important;
   margin: 0;
-  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-family: Calibri, sans-serif;
   font-size: 1.65rem;
   font-weight: 700;
   letter-spacing: .18em;
   text-transform: uppercase;
-  color: #b5122f;
+  color: #ff0000;
 }
 .dessert h2::after {
   content: "";
   display: block;
   width: 68px; height: 3px;
   margin-top: 9px;
-  background: #c41e3a;
+  background: #ff0000;
   border-radius: 3px;
   position: static;
 }
-body.dark .dessert h2 { color: #fecdd3; }
-body.dark .dessert h2::after { background: #fb7185; }
+body.dark .dessert h2 { color: #ff0000; }
+body.dark .dessert h2::after { background: #ff0000; }
 
 /* Product cards — calmer restaurant styling */
 .product-wrapper { padding: 0 6%; margin: 14px 0 26px; }
 .product-info { text-align: left; padding: 14px 16px 16px; }
-.product-info h2 { font-family: Poppins, Arial, sans-serif; font-size: 17px; font-weight: 700; }
+.product-info h2 { font-family: Calibri, Arial, sans-serif; font-size: 17px; font-weight: 700; }
 .product-info .price { font-size: 18px; margin: 6px 0 12px; }
 .product-info .cart-btn { margin: 0; width: 100%; border-radius: 12px; padding: 11px 18px; }
 
@@ -252,14 +252,14 @@ body.dark .dessert h2::after { background: #fb7185; }
   transition: transform .15s, color .15s, background .15s;
 }
 .fav-bookmark-btn:hover, .fav-heart-btn:hover { transform: scale(1.08); }
-.fav-bookmark-btn.saved, .fav-heart-btn.saved { color: #c41e3a; }
+.fav-bookmark-btn.saved, .fav-heart-btn.saved { color: #ff0000; }
 .fav-bookmark-btn svg, .fav-heart-btn svg { display: block; }
 body.dark .fav-bookmark-btn, body.dark .fav-heart-btn {
   background: rgba(24,24,24,.88);
   color: #e5e7eb;
   border-color: rgba(255,255,255,.14);
 }
-body.dark .fav-bookmark-btn.saved, body.dark .fav-heart-btn.saved { color: #fb7185; }
+body.dark .fav-bookmark-btn.saved, body.dark .fav-heart-btn.saved { color: #ff0000; }
 .product-image { position: relative; }
 
 /* ---------- 4 · Dark-mode surfaces (no white-on-white) ---------- */
@@ -372,7 +372,7 @@ body.dark .logout-card { background: #232323; color: #f5f5f5; }
 .logout-avatar {
   width: 64px; height: 64px; border-radius: 50%;
   margin: 0 auto 12px;
-  background: #c41e3a; color: #fff;
+  background: #ff0000; color: #fff;
   display: flex; align-items: center; justify-content: center;
   font-size: 22px; font-weight: 800;
   overflow: hidden;
@@ -383,7 +383,7 @@ body.dark .logout-card { background: #232323; color: #f5f5f5; }
 .logout-card .logout-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .logout-confirm-btn {
   padding: 12px; border: none; border-radius: 12px;
-  background: #c41e3a; color: #fff; font-weight: 800; cursor: pointer; font-family: inherit;
+  background: #ff0000; color: #fff; font-weight: 800; cursor: pointer; font-family: inherit;
 }
 .logout-cancel-btn {
   padding: 12px; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 700;
