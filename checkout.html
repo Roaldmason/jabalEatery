@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Jabal Eatery</title>
+  <link rel="icon" type="image/png" href="images/jabal-logo.png">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="checkout.css">
+  <link rel="stylesheet" href="design-system.css">
+  <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="ck-bg" aria-hidden="true"><span class="ck-blob b1"></span><span class="ck-blob b2"></span><span class="ck-blob b3"></span></div>
+
+  <header class="main-header ck-header">
+    <h2 id="logo"><a href="home.html">JABAL EATERY🍴</a></h2>
+    <nav class="ck-topnav">
+      <a href="menu.html">Our Menu</a>
+      <button id="darkToggle" aria-label="Toggle dark mode">🌙</button>
+    </nav>
+  </header>
+
+  <main class="checkout-wrap">
+    <div class="checkout-card glass" id="checkoutCard">
+
+      <!-- Shown when logged out -->
+      <section id="authGate" class="ck-gate" style="display:none;">
+        <div class="ck-gate-icon"><i class="fa-solid fa-lock"></i></div>
+        <h2>Sign in to check out</h2>
+        <p>Your cart is saved. Sign in on the home page, then come back here.</p>
+        <a class="ck-primary-btn" href="home.html">Go to Sign In</a>
+      </section>
+
+      <!-- Shown when cart is empty -->
+      <section id="emptyCart" class="ck-gate" style="display:none;">
+        <div class="ck-gate-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+        <h2>Your cart is empty</h2>
+        <p>Add something tasty from the menu first.</p>
+        <a class="ck-primary-btn" href="menu.html">Browse the Menu</a>
+      </section>
+
+      <div id="checkoutMain" style="display:none;">
+        <div class="ck-grid">
+
+          <!-- LEFT: summary -->
+          <aside class="ck-summary">
+            <p class="ck-eyebrow">Jabal Eatery</p>
+            <h2>Order Summary</h2>
+            <div class="checkout-order-summary" id="orderSummary"></div>
+
+            <div class="coupon-section">
+              <input type="text" id="couponCode" placeholder="Coupon code" autocomplete="off">
+              <button type="button" id="applyCouponBtn" class="coupon-btn">Apply</button>
+              <span id="couponMessage" class="coupon-msg"></span>
+            </div>
+
+            <div class="checkout-totals">
+              <div class="checkout-row"><span>Subtotal</span><strong>GH₵ <span id="checkoutSubtotal">0.00</span></strong></div>
+              <div class="checkout-row"><span>Tax (1%)</span><strong>GH₵ <span id="taxAmount">0.00</span></strong></div>
+              <div class="checkout-row" id="deliveryRow"><span>Delivery Fee</span><strong>GH₵ <span id="deliveryFeeAmount">0.00</span></strong></div>
+              <div class="checkout-row discount" id="discountRow" style="display:none;"><span>Coupon Discount</span><strong>- GH₵ <span id="discountAmount">0.00</span></strong></div>
+              <div class="checkout-row checkout-total-row"><span>Total</span><strong>GH₵ <span id="checkoutTotal">0.00</span></strong></div>
+            </div>
+            <a href="menu.html" class="ck-edit-cart">← Edit cart</a>
+          </aside>
+
+          <!-- RIGHT: details + payment -->
+          <section class="ck-form-col">
+            <div class="ck-form-head">
+              <div>
+                <p class="ck-eyebrow">Secure Checkout</p>
+                <h1>Delivery &amp; Payment</h1>
+              </div>
+              <span class="ck-secure"><i class="fa-solid fa-lock"></i> SSL Secure</span>
+            </div>
+
+            <form id="checkoutForm" novalidate>
+              <div class="ck-field">
+                <label for="checkoutName">Full name</label>
+                <input type="text" id="checkoutName" placeholder="e.g. Ama Serwaa" required>
+              </div>
+              <div class="ck-field">
+                <label for="checkoutPhone">Phone number</label>
+                <input type="tel" id="checkoutPhone" placeholder="0241234567" maxlength="10" inputmode="tel" required>
+              </div>
+
+              <div class="ck-field">
+                <label>Order type</label>
+                <div class="ck-tiles" id="orderTypeTiles">
+                  <label class="ck-tile">
+                    <input type="radio" name="orderType" value="delivery" checked>
+                    <i class="fa-solid fa-motorcycle"></i><span>Delivery</span><small>We bring it to you</small>
+                  </label>
+                  <label class="ck-tile">
+                    <input type="radio" name="orderType" value="pickup">
+                    <i class="fa-solid fa-store"></i><span>Pickup</span><small>Pay at the counter</small>
+                  </label>
+                </div>
+              </div>
+
+              <div class="ck-field" id="locationSection">
+                <label for="deliveryAddress">Delivery address</label>
+                <div class="ck-location-row">
+                  <input type="text" id="deliveryAddress" placeholder="House / street / landmark" required>
+                  <button type="button" id="useLocationBtn" class="ck-location-btn"><i class="fa-solid fa-location-dot"></i> Use my location</button>
+                </div>
+                <p class="ck-hint" id="coordsHint" style="display:none;"></p>
+              </div>
+
+              <div class="ck-field">
+                <label>Payment method</label>
+                <div class="ck-tiles cols-2" id="paymentTiles">
+                  <label class="ck-tile">
+                    <input type="radio" name="payment" value="mobile" checked>
+                    <i class="fa-solid fa-mobile-screen"></i><span>Mobile Money</span><small>MTN · Telecel · AT</small>
+                  </label>
+                  <label class="ck-tile">
+                    <input type="radio" name="payment" value="balance">
+                    <i class="fa-solid fa-wallet"></i><span>Wallet Balance</span><small id="balanceTileNote">Use your top-up</small>
+                  </label>
+                  <label class="ck-tile">
+                    <input type="radio" name="payment" value="mastercard">
+                    <i class="fa-solid fa-credit-card"></i><span>Debit / Credit Card</span><small>Visa · Mastercard</small>
+                  </label>
+                  <label class="ck-tile">
+                    <input type="radio" name="payment" value="cash">
+                    <i class="fa-solid fa-money-bill-wave"></i><span>Cash on Delivery</span><small>Pay the rider</small>
+                  </label>
+                </div>
+              </div>
+
+              <div id="paymentFields"></div>
+              <p class="ck-status" id="checkoutStatus" role="status"></p>
+              <button type="submit" class="pay-now-btn" id="payNowBtn">Pay GH₵ <span id="payNowAmount">0.00</span></button>
+              <p class="ck-secure-note"><i class="fa-solid fa-shield-halved"></i> Payments are processed securely. Jabal Eatery never stores your card details.</p>
+            </form>
+
+            <!-- Demo-mode payment confirmation (used until a Paystack key is set) -->
+            <div id="demoPayPanel" class="ck-demo-panel" style="display:none;">
+              <h3 id="demoPayTitle">Complete your payment</h3>
+              <p id="demoPayText"></p>
+              <div class="ck-demo-actions">
+                <button type="button" id="demoPayConfirm" class="ck-primary-btn">I've completed payment</button>
+                <button type="button" id="demoPayCancel" class="ck-ghost-btn">Cancel</button>
+              </div>
+            </div>
+
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="tracking.js"></script>
+  <script src="checkout.js"></script>
+</body>
+</html>

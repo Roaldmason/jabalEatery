@@ -6,6 +6,7 @@
   <title>Product - Jabal Eatery</title>
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="product-detail.css">
+  <link rel="stylesheet" href="design-system.css">
 </head>
 <body>
   <header>
@@ -51,36 +52,6 @@
     </div>
   </div>
   <div class="cart-overlay" id="cartOverlay"></div>
-
-  <div class="checkout-modal" id="checkoutModal">
-    <div class="checkout-content checkout-single-page">
-      <span class="close-checkout" id="closeCheckout">✖</span>
-      <h2>Complete Order</h2>
-      <div id="orderSummary"></div>
-      <div class="coupon-section">
-        <input type="text" id="couponCode" placeholder="Enter coupon code">
-        <button type="button" id="applyCouponBtn" class="coupon-btn">Apply</button>
-        <span id="couponMessage" class="coupon-msg"></span>
-      </div>
-      <h3>Subtotal: GH₵ <span id="checkoutSubtotal">0.00</span></h3>
-      <h3 id="discountRow" style="display:none;">Discount: -GH₵ <span id="discountAmount">0</span></h3>
-      <h3>Total: GH₵ <span id="checkoutTotal">0.00</span></h3>
-      <form id="checkoutForm">
-        <input type="text" id="checkoutName" placeholder="Full Name" required>
-        <input type="email" id="checkoutEmail" placeholder="Email" required>
-        <input type="text" id="checkoutPhone" placeholder="Phone" maxlength="10" required>
-        <input type="text" id="deliveryAddress" placeholder="Address" required>
-        <div class="payment-options-grid">
-          <label class="payment-opt"><input type="radio" name="payment" value="mobile" checked> Mobile</label>
-          <label class="payment-opt"><input type="radio" name="payment" value="cash"> Cash</label>
-          <label class="payment-opt"><input type="radio" name="payment" value="mastercard"> Mastercard</label>
-          <label class="payment-opt"><input type="radio" name="payment" value="paystack"> Paystack</label>
-        </div>
-        <div id="paymentFields"></div>
-        <button type="submit" class="pay-now-btn">Pay Now</button>
-      </form>
-    </div>
-  </div>
 
   <script src="shared.js"></script>
   <script src="script.js"></script>

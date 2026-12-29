@@ -64,5 +64,20 @@
 
     // Ensure loader is removed even if an error occurs later
     window.addEventListener('error', () => document.body.classList.remove('page-loading'));
+
+    // Broken-photo fallback: the repo does not ship an img/ folder, so
+    // show a clean placeholder instead of a broken-image icon.
+    var PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200">' +
+      '<rect width="100%" height="100%" fill="#f3e8ea"/>' +
+      '<text x="50%" y="50%" font-family="sans-serif" font-size="15" fill="#b5122f" text-anchor="middle" dominant-baseline="middle">Jabal Eatery</text>' +
+      "</svg>"
+    );
+    document.querySelectorAll("img").forEach(function (img) {
+      if (img.complete && img.naturalWidth === 0 && img.src && img.src !== PLACEHOLDER) img.src = PLACEHOLDER;
+      img.addEventListener("error", function () {
+        if (img.src !== PLACEHOLDER) img.src = PLACEHOLDER;
+      }, { once: false });
+    });
   });
 })();

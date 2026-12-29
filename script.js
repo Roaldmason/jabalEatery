@@ -334,23 +334,12 @@ document.addEventListener("DOMContentLoaded", () => {
         cart = JSON.parse(localStorage.getItem("cart")) || [];
         if (!isLoggedIn) {
             alert("Please sign in to checkout");
-            const authModal = document.getElementById("authModal");
-            if (authModal) {
-                console.log('[jabal] showing auth modal');
-                showAuthModal("signin");
-            }
+            window.location.href = "home.html";
         } else if (!cart.length) {
             alert("Your cart is empty!");
         } else {
-            const checkoutModal = document.getElementById("checkoutModal");
-            if (checkoutModal) {
-                couponApplied = false;
-                checkoutModal.classList.add("active");
-                updateCheckoutSummary();
-                prefillCheckout();
-                if (typeof updatePaymentFields === "function") updatePaymentFields();
-                console.log('[jabal] checkout modal opened');
-            }
+            // Checkout is now its own page (checkout.html)
+            window.location.href = "checkout.html";
         }
     }, true);
 

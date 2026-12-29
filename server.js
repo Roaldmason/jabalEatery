@@ -52,6 +52,8 @@ const userSchema = new mongoose.Schema({
   referralId: String,
   referredBy: String,
   balance: { type: Number, default: 0 },
+  promoBalance: { type: Number, default: 0 }, // redeemed codes — food only, not withdrawable
+  balanceHistory: [{ type: String, amount: Number, date: { type: Date, default: Date.now }, ref: String }],
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
@@ -81,7 +83,8 @@ const orderSchema = new mongoose.Schema({
   notes: String,
   date: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
-  deliveredAt: Date
+  deliveredAt: Date,
+  riderLocation: { lat: Number, lng: Number, riderName: String, updatedAt: Date }
 });
 
 // Product Schema
@@ -103,6 +106,9 @@ const couponSchema = new mongoose.Schema({
   discount: Number,
   maxUses: Number,
   usedCount: { type: Number, default: 0 },
+  usedBy: [{ type: String }],
+  type: { type: String, enum: ['percent', 'credit'], default: 'percent' },
+  value: { type: Number, default: 0 }, // credit amount (GH₵) when type = 'credit'
   createdAt: { type: Date, default: Date.now },
   expiresAt: Date,
   isActive: { type: Boolean, default: true }
@@ -442,13 +448,15 @@ app.delete('/api/products/:productId', async (req, res) => {
 // Create Coupon
 app.post('/api/coupons', async (req, res) => {
   try {
-    const { code, discount, maxUses, expiresAt } = req.body;
+    const { code, discount, maxUses, expiresAt, type, value } = req.body;
 
     const coupon = new Coupon({
       code: code.toUpperCase(),
       discount,
       maxUses,
-      expiresAt
+      expiresAt,
+      type: type === 'credit' ? 'credit' : 'percent',
+      value: Number(value) || 0
     });
 
     await coupon.save();
@@ -541,6 +549,176 @@ app.get('/api/stats', async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
+});
+
+
+// ==================== AUTH: SMS OTP / GOOGLE / APPLE ====================
+// SMS codes are kept in memory for 5 minutes (fine for a single
+// instance; use Redis/DB when you scale). Real sending needs the
+// TWILIO_* keys in .env — see .env.example and CHANGES_DOCUMENTATION.md.
+const smsOtps = new Map(); // phone -> { code, exp }
+function normalizePhone(phone) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (d.startsWith('233') && d.length === 12) d = '0' + d.slice(3);
+  if (d && !d.startsWith('0') && d.length === 9) d = '0' + d;
+  return d;
+}
+
+app.post('/api/auth/sms/send', async (req, res) => {
+  try {
+    const phone = normalizePhone(req.body.phone);
+    if (!/^0\d{9}$/.test(phone)) return res.status(400).json({ error: 'Enter a valid 10-digit phone number starting with 0.' });
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    smsOtps.set(phone, { code, exp: Date.now() + 5 * 60 * 1000 });
+    const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER } = process.env;
+    if (TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN && TWILIO_FROM_NUMBER) {
+      const body = new URLSearchParams({ To: '+233' + phone.slice(1), From: TWILIO_FROM_NUMBER, Body: 'Your Jabal Eatery code is ' + code });
+      const r = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Messages.json`, {
+        method: 'POST',
+        headers: { Authorization: 'Basic ' + Buffer.from(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
+        body
+      });
+      if (!r.ok) return res.status(502).json({ error: 'SMS provider rejected the message.' });
+      return res.json({ success: true });
+    }
+    if (process.env.ALLOW_SMS_DEMO === 'true') return res.json({ success: true, demoCode: code });
+    return res.status(501).json({ error: 'SMS provider is not configured yet (set TWILIO_* keys in .env).' });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+app.post('/api/auth/sms/verify', (req, res) => {
+  const phone = normalizePhone(req.body.phone);
+  const entry = smsOtps.get(phone);
+  const ok = !!entry && entry.code === String(req.body.code || '') && Date.now() < entry.exp;
+  if (ok) smsOtps.delete(phone);
+  return ok ? res.json({ success: true }) : res.status(400).json({ error: 'Invalid or expired code.' });
+});
+
+// Google: verifies the ID token from Google Identity Services
+// (frontend: auth-ui.js, needs GOOGLE_CLIENT_ID = config.googleClientId).
+app.post('/api/auth/google', async (req, res) => {
+  try {
+    if (!process.env.GOOGLE_CLIENT_ID) return res.status(501).json({ error: 'Google sign-in is not configured (GOOGLE_CLIENT_ID).' });
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(req.body.idToken || ''));
+    if (!r.ok) return res.status(401).json({ error: 'Invalid Google token.' });
+    const info = await r.json();
+    if (info.aud !== process.env.GOOGLE_CLIENT_ID) return res.status(401).json({ error: 'Google token audience mismatch.' });
+    let user = await User.findOne({ email: info.email.toLowerCase() });
+    if (!user) {
+      user = await User.create({ id: 'g-' + Date.now().toString(36), name: info.name, email: info.email.toLowerCase(), googleAccount: true, referralId: 'JAB' + Math.random().toString(36).toUpperCase().slice(2, 8) });
+    }
+    res.json({ success: true, user: { id: user.id, name: user.name, email: user.email } });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// Apple: Sign in with Apple on the web needs a Services ID, a
+// verified domain + .well-known association file, and a client
+// secret signed with your Apple private key — then verify the
+// returned id_token against Apple's JWKS. Until those Apple
+// Developer steps are done this endpoint explains what's missing.
+app.post('/api/auth/apple', (req, res) => {
+  if (!process.env.APPLE_CLIENT_ID) {
+    return res.status(501).json({ error: 'Apple sign-in is not configured yet. Create a Services ID in Apple Developer, verify your domain, set APPLE_CLIENT_ID / APPLE_KEY_ID / APPLE_TEAM_ID / APPLE_PRIVATE_KEY, then verify id_token with Apple JWKS. See CHANGES_DOCUMENTATION.md.' });
+  }
+  return res.status(501).json({ error: 'Apple token verification not enabled yet.' });
+});
+
+// ==================== PAYMENTS: PAYSTACK ====================
+const processedPaystackRefs = new Set();
+
+async function creditWallet(userId, amount, type, ref) {
+  const user = await User.findOne({ id: userId });
+  if (!user) return null;
+  if (type === 'promo') user.promoBalance = (user.promoBalance || 0) + amount;
+  else user.balance = (user.balance || 0) + amount;
+  user.balanceHistory.unshift({ type, amount, ref: ref || '', date: new Date() });
+  user.updatedAt = new Date();
+  await user.save();
+  return user;
+}
+
+// Initialize a real Paystack transaction (frontend keeps the public key;
+// this endpoint is for server-verified amounts). Needs PAYSTACK_SECRET_KEY.
+app.post('/api/payments/paystack/initialize', async (req, res) => {
+  try {
+    if (!process.env.PAYSTACK_SECRET_KEY) return res.status(501).json({ error: 'Paystack is not configured (PAYSTACK_SECRET_KEY).' });
+    const { amount, email, userId, phone, method } = req.body;
+    if (!amount || !email) return res.status(400).json({ error: 'amount and email are required.' });
+    const r = await fetch('https://api.paystack.co/transaction/initialize', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + process.env.PAYSTACK_SECRET_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: Math.round(Number(amount) * 100), currency: 'GHS', email, channels: method === 'card' ? ['card'] : ['mobile_money'], metadata: { userId, phone, method } })
+    });
+    const data = await r.json();
+    if (!r.ok) return res.status(502).json({ error: data.message || 'Paystack rejected the transaction.' });
+    res.json({ success: true, authorization_url: data.data.authorization_url, reference: data.data.reference });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// Paystack webhook — signature needs the RAW body, so parse this route raw.
+app.post('/api/payments/paystack/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  try {
+    const crypto = require('crypto');
+    const secret = process.env.PAYSTACK_SECRET_KEY;
+    if (!secret) return res.status(501).json({ error: 'Paystack webhook not configured.' });
+    const signature = req.headers['x-paystack-signature'];
+    const expected = crypto.createHmac('sha512', secret).update(req.body).digest('hex');
+    if (signature !== expected) return res.status(401).json({ error: 'Invalid Paystack signature.' });
+    const payload = JSON.parse(req.body.toString('utf8'));
+    if (payload.event === 'charge.success') {
+      const ref = payload.data.reference;
+      const userId = payload.data.metadata && payload.data.metadata.userId;
+      const amount = payload.data.amount / 100;
+      if (userId && !processedPaystackRefs.has(ref)) {
+        processedPaystackRefs.add(ref);
+        await creditWallet(userId, amount, 'deposit', ref);
+      }
+    }
+    res.json({ success: true });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// ==================== WALLET: REDEEM ADMIN CODE ====================
+// Only codes created by the admin exist in the Coupon collection.
+// type 'credit' -> promoBalance (food only). Percent codes must be
+// applied at checkout instead and are rejected here.
+app.post('/api/wallet/redeem', async (req, res) => {
+  try {
+    const { code, userId } = req.body;
+    const coupon = await Coupon.findOne({ code: String(code || '').toUpperCase(), isActive: true });
+    if (!coupon || (coupon.expiresAt && coupon.expiresAt < new Date())) return res.status(404).json({ error: 'Invalid or expired code.' });
+    if (coupon.type !== 'credit' && !coupon.value) return res.status(400).json({ error: 'This is a percent discount code — apply it at checkout.' });
+    coupon.usedBy = coupon.usedBy || [];
+    if (coupon.usedBy.includes(userId)) return res.status(400).json({ error: 'This code was already redeemed by this account.' });
+    coupon.usedBy.push(userId);
+    coupon.usedCount = (coupon.usedCount || 0) + 1;
+    await coupon.save();
+    await creditWallet(userId, coupon.value, 'promo', coupon.code);
+    res.json({ success: true, credited: coupon.value });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+// ==================== LIVE RIDER LOCATION ====================
+app.post('/api/orders/:orderId/location', async (req, res) => {
+  try {
+    const { lat, lng, riderName } = req.body;
+    if (!isFinite(lat) || !isFinite(lng)) return res.status(400).json({ error: 'lat and lng are required.' });
+    const order = await Order.findOneAndUpdate(
+      { orderId: req.params.orderId },
+      { riderLocation: { lat: Number(lat), lng: Number(lng), riderName: riderName || '', updatedAt: new Date() } },
+      { new: true }
+    );
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    res.json({ success: true, riderLocation: order.riderLocation });
+  } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+app.get('/api/orders/:orderId/location', async (req, res) => {
+  try {
+    const order = await Order.findOne({ orderId: req.params.orderId });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    res.json({ success: true, status: order.status, address: order.address, riderLocation: order.riderLocation || null });
+  } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
 // ==================== ERROR HANDLING ====================
