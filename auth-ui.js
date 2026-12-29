@@ -341,7 +341,7 @@
           [0,1,2,3,4,5].map(function () { return '<input type="text" maxlength="1" inputmode="numeric" autocomplete="one-time-code" style="width:42px;height:50px;border:2px solid #e5e7eb;border-radius:10px;text-align:center;font-size:1.25rem;font-weight:700;font-family:inherit;outline:none;" class="verify-otp-box">'; }).join("") +
         '</div>' +
         '<div id="verifyStatus" class="auth-status" style="text-align:center;"></div>' +
-        '<button id="verifyEmailBtn" style="width:100%;padding:13px;background:#c41e3a;color:#fff;border:none;border-radius:12px;font-weight:800;font-size:0.95rem;cursor:pointer;font-family:inherit;margin-bottom:10px;">Verify &amp; Create Account</button>' +
+        '<button id="verifyEmailBtn" style="width:100%;padding:13px;background:#ff0000;color:#fff;border:none;border-radius:12px;font-weight:800;font-size:0.95rem;cursor:pointer;font-family:inherit;margin-bottom:10px;">Verify &amp; Create Account</button>' +
         '<button id="resendVerifyBtn" style="width:100%;padding:10px;background:transparent;border:1.5px solid #e5e7eb;border-radius:10px;color:#4b5563;cursor:pointer;font-family:inherit;font-size:0.84rem;margin-bottom:6px;">Resend Code</button>' +
         '<button id="cancelVerifyBtn" style="width:100%;padding:7px;background:transparent;border:none;color:#9ca3af;cursor:pointer;font-family:inherit;font-size:0.8rem;">Cancel</button>' +
       '</div>';
@@ -349,7 +349,7 @@
     var boxes = modal.querySelectorAll(".verify-otp-box");
     wireOtpBoxes(modal.querySelector("#verifyOtpBoxes"), ".verify-otp-box");
     boxes.forEach(function (box, i) {
-      box.addEventListener("focus", function () { box.style.borderColor = "#c41e3a"; });
+      box.addEventListener("focus", function () { box.style.borderColor = "#ff0000"; });
       box.addEventListener("blur", function () { box.style.borderColor = "#e5e7eb"; });
     });
 

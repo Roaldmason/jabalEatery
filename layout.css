@@ -113,12 +113,12 @@
   position: static;
   left: auto;
   margin: 0;
-  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-family: Calibri, sans-serif;
   font-size: 1.7rem;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #b5122f;
+  color: #ff0000;
 }
 .dessert h2::after {
   content: "";
@@ -126,12 +126,12 @@
   width: 72px;
   height: 3px;
   margin-top: 8px;
-  background: #c41e3a;
+  background: #ff0000;
   border-radius: 3px;
   position: static;
 }
-body.dark .dessert h2 { color: #fecdd3; }
-body.dark .dessert h2::after { background: #fb7185; }
+body.dark .dessert h2 { color: #ff0000; }
+body.dark .dessert h2::after { background: #ff0000; }
 
 .fav-heart-btn {
   color: #444;
@@ -139,7 +139,7 @@ body.dark .dessert h2::after { background: #fb7185; }
   align-items: center;
   justify-content: center;
 }
-.fav-heart-btn.saved { color: #9f1239; }
+.fav-heart-btn.saved { color: #ff0000; }
 .fav-heart-btn svg { display: block; }
 body.dark .fav-heart-btn { color: #f5f5f5; background: rgba(20, 20, 20, 0.75) !important; }
-body.dark .fav-heart-btn.saved { color: #fda4af; }
+body.dark .fav-heart-btn.saved { color: #ff0000; }

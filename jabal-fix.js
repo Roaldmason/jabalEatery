@@ -74,7 +74,7 @@
   }
   document.addEventListener("DOMContentLoaded", function () {
     var p = location.pathname;
-    if (/product-detail/.test(p)) addBackButton(null, null);            // back to menu/home page you came from
+    // product-detail already has its own "Back to Menu" link — do not add a second one.
     if (/favorites/.test(p)) addBackButton(null, "home.html");          // replaces the removed Home tab
     if (/wallet|order-history|update-profile|checkout/.test(p)) {
       var hdr = document.querySelector(".main-header nav, .main-header .navigate, .ck-topnav, .wallet-topnav");
@@ -82,6 +82,40 @@
         var a = document.createElement("a"); a.className = "jabal-back-btn"; a.href = "home.html";
         a.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Back'; hdr.insertBefore(a, hdr.firstChild);
       }
+    }
+  });
+
+  /* ---------- Profile/balance pills: only after login/signup ---------- */
+  function syncLoginPills() {
+    var logged = false;
+    try { logged = !!JSON.parse(localStorage.getItem("jabalUser") || "null"); } catch (e) {}
+    document.body.classList.toggle("jabal-logged-in", logged);
+    ["userBalance"].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.classList.toggle("show-balance", logged);
+      if (!logged) el.style.display = "none";
+    });
+    var prof = $("userProfile");
+    if (prof && !logged) prof.style.display = "none";
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    syncLoginPills();
+    setInterval(syncLoginPills, 1500);
+    window.addEventListener("storage", syncLoginPills);
+  });
+  window.addEventListener("jabalCartUpdated", syncLoginPills);
+
+  /* ---------- Cart button: guarantee it exists in the header ---------- */
+  document.addEventListener("DOMContentLoaded", function () {
+    var hdrNav = document.querySelector(".main-header nav, .main-header .navigate, #mainNav, .ck-topnav, .wallet-topnav, .fav-topnav, .settings-topnav");
+    if (hdrNav && !hdrNav.querySelector("#cartIcon, .floating-cart")) {
+      var pill = document.createElement("div");
+      pill.className = "floating-cart"; pill.id = "cartIcon"; pill.title = "View cart";
+      pill.innerHTML = '<i class="fa-solid fa-cart-shopping"></i><span id="cartCount">0</span>';
+      // Insert before dark toggle / sign-in so it sits inline like Home
+      var anchor = hdrNav.querySelector("#signin, #darkToggle, .signin-btn") || hdrNav.firstChild;
+      hdrNav.insertBefore(pill, anchor);
+      pill.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); var sb = $("cartSidebar"); if (sb) sb.classList.add("active"); });
     }
   });
 
@@ -115,7 +149,7 @@
     return "";
   }
   window.JabalCards = { luhnOk: luhnOk, detectBrand: detectBrand, isValid: function (d) { return !!detectBrand(d) && luhnOk(d); } };
-  var VISA_SVG = '<svg viewBox="0 0 48 16" aria-label="Visa"><text x="0" y="13" font-size="15" font-weight="900" font-style="italic" fill="#1a1f71" font-family="Arial">VISA</text></svg>';
+  var VISA_SVG = '<svg viewBox="0 0 48 16" aria-label="Visa"><text x="0" y="13" font-size="15" font-weight="900" font-style="italic" fill="#1a1f71" font-family="Calibri">VISA</text></svg>';
   var MC_SVG = '<svg viewBox="0 0 40 24" aria-label="Mastercard"><circle cx="15" cy="12" r="9" fill="#eb001b"/><circle cx="25" cy="12" r="9" fill="#f79e1b" fill-opacity="0.85"/></svg>';
   window.JabalCardLogos = { Visa: VISA_SVG, Mastercard: MC_SVG };
 
@@ -205,7 +239,7 @@
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap", maxZoom: 19 }).addTo(map);
         L.marker([rest.lat, rest.lng]).addTo(map).bindPopup("<strong>Jabal Eatery</strong><br>East Legon, Accra");
         var m = L.marker([lat, lng], { draggable: true }).addTo(map).bindPopup("<strong>Your delivery point</strong><br>Drag me to your exact spot").openPopup();
-        L.polyline([[rest.lat, rest.lng], [lat, lng]], { color: "#c41e3a", weight: 4 }).addTo(map);
+        L.polyline([[rest.lat, rest.lng], [lat, lng]], { color: "#ff0000", weight: 4 }).addTo(map);
         try { map.fitBounds(L.latLngBounds([rest.lat, rest.lng], [lat, lng]).pad(0.25)); } catch (e) {}
         setAddressFromCoords(lat, lng);
         m.on("dragend", function () { var p = m.getLatLng(); setAddressFromCoords(p.lat, p.lng); });

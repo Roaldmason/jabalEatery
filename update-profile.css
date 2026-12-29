@@ -1,27 +1,27 @@
 /* ============================================================
    JABAL EATERY — Settings page (redesigned)
-   Matches the app theme (Poppins / brand red). The balance pill
+   Matches the app theme (Calibri / brand red). The balance pill
    and the Home / Our Menu nav bars were removed from this page
    by request — only the logo and dark-mode toggle stay.
    ============================================================ */
-body { font-family: Poppins, Arial, sans-serif; }
+body { font-family: Calibri, Arial, sans-serif; }
 
 .settings-topnav { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .settings-back {
   display: inline-flex; align-items: center; justify-content: center;
   width: 40px; height: 40px; border-radius: 50%;
-  background: #fff5f6; color: #b5122f; font-size: 18px; text-decoration: none;
+  background: #fff5f6; color: #ff0000; font-size: 18px; text-decoration: none;
   border: 1px solid #f0d7dc;
 }
-body.dark .settings-back { background: #2a2a2a; color: #fecdd3; border-color: #3a3a3a; }
+body.dark .settings-back { background: #2a2a2a; color: #ff0000; border-color: #3a3a3a; }
 
 .profile-page { max-width: 640px; margin: 0 auto; padding: 26px 20px 70px; }
 .profile-title-row { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 20px; }
 .profile-title-row h1 {
-  margin: 0; font-size: 1.55rem; font-weight: 800; color: #b5122f;
-  font-family: "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .02em;
+  margin: 0; font-size: 1.55rem; font-weight: 800; color: #ff0000;
+  font-family: Calibri, sans-serif; letter-spacing: .02em;
 }
-body.dark .profile-title-row h1 { color: #fecdd3; }
+body.dark .profile-title-row h1 { color: #ff0000; }
 .profile-title-row p { margin: 0; font-size: 13px; opacity: .6; }
 
 .profile-photo-section { text-align: center; margin-bottom: 22px; }
@@ -32,12 +32,12 @@ body.dark .profile-title-row h1 { color: #fecdd3; }
   border: 3px solid #f3c3cd;
   box-shadow: 0 10px 24px rgba(159,18,57,.18);
 }
-body.dark .profile-photo-upload { border-color: #fb7185; }
+body.dark .profile-photo-upload { border-color: #ff0000; }
 .profile-photo-btn {
   position: absolute; right: 2px; bottom: 2px;
   width: 32px; height: 32px; border-radius: 50%;
   border: 2px solid #fff; cursor: pointer;
-  background: #c41e3a; color: #fff;
+  background: #ff0000; color: #fff;
   display: flex; align-items: center; justify-content: center; font-size: 13px;
 }
 .profile-photo-hint { font-size: 12px; opacity: .55; margin-top: 8px; }
@@ -78,11 +78,11 @@ body.dark .settings-label { color: #c9a3ad; }
 .settings-icon-btn {
   flex: 0 0 auto;
   width: 38px; height: 38px; border-radius: 50%;
-  border: none; background: #fff5f6; color: #b5122f;
+  border: none; background: #fff5f6; color: #ff0000;
   cursor: pointer; font-size: 15px;
   display: flex; align-items: center; justify-content: center;
 }
-body.dark .settings-icon-btn { background: #33222b; color: #fda4af; }
+body.dark .settings-icon-btn { background: #33222b; color: #ff0000; }
 .settings-icon-btn:hover { background: #ffe4e8; }
 body.dark .settings-icon-btn:hover { background: #402836; }
 
@@ -96,12 +96,12 @@ body.dark .settings-icon-btn:hover { background: #402836; }
 }
 body.dark .inline-edit-input { background: #1e1a24; border-color: #4a4157; color: #f9fafb; }
 .inline-edit-input.active { display: block; }
-.inline-edit-input:focus { outline: none; border-color: #c41e3a; }
+.inline-edit-input:focus { outline: none; border-color: #ff0000; }
 .edit-action-btns { display: none; gap: 6px; }
 .edit-action-btns.active { display: flex; }
 .save-inline-btn {
   padding: 8px 14px; border: none; border-radius: 9px;
-  background: #c41e3a; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+  background: #ff0000; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
 }
 .cancel-inline-btn {
   padding: 8px 12px; border-radius: 9px;
@@ -120,19 +120,19 @@ body.dark .inline-edit-input { background: #1e1a24; border-color: #4a4157; color
 }
 body.dark .referral-chip { background: #33222b; }
 .copy-referral-btn {
-  border: none; background: #c41e3a; color: #fff;
+  border: none; background: #ff0000; color: #fff;
   border-radius: 999px; padding: 6px 12px;
   font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
 }
 
-.signout-row .settings-value { color: #b5122f; }
+.signout-row .settings-value { color: #ff0000; }
 .danger-row .settings-value { color: #b91c1c; font-weight: 700; }
 .danger-row .settings-icon-btn { background: #fef2f2; color: #b91c1c; }
 body.dark .danger-row .settings-icon-btn { background: #3a1d22; }
 .danger-note { font-size: 12.5px; opacity: .65; margin: 2px 10px 8px; line-height: 1.5; }
 
 .auth-required { text-align: center; padding: 70px 20px; }
-.auth-required a { color: #c41e3a; font-weight: 700; }
+.auth-required a { color: #ff0000; font-weight: 700; }
 
 /* Delete-account verification modal */
 .delete-modal {
@@ -167,9 +167,9 @@ body.dark .delete-card input[type="tel"] { background: #1a1a1a; border-color: #4
 }
 body.dark .delete-otp-row input { background: #1a1a1a; border-color: #444; color: #f5f5f5; }
 .delete-status { font-size: 13px; font-weight: 600; min-height: 16px; margin: 0 0 10px; }
-.delete-status.error { color: #dc2626; }
+.delete-status.error { color: #ff0000; }
 .delete-status.ok { color: #15803d; }
-body.dark .delete-status.error { color: #fca5a5; }
+body.dark .delete-status.error { color: #ff0000; }
 body.dark .delete-status.ok { color: #86efac; }
 .delete-actions { display: grid; gap: 10px; }
 .delete-send-btn, .delete-verify-btn {
@@ -180,7 +180,7 @@ body.dark .delete-status.ok { color: #86efac; }
 .delete-verify-btn { background: #16a34a; color: #fff; }
 .delete-final-btn {
   width: 100%; padding: 13px; border: none; border-radius: 12px;
-  background: #dc2626; color: #fff; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
+  background: #ff0000; color: #fff; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
 }
 .delete-final-btn:disabled { opacity: .45; cursor: not-allowed; }
 .delete-cancel-btn {

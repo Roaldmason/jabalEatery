@@ -1,7 +1,7 @@
-  @import url(https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap);
+  @import url(https://fonts.googleapis.com/css2?family=Calibri:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap);
 
    body{
-  font-family: "arial";
+  font-family: "Calibri";
     margin-right:0;
     padding: 0;
     background: #f7f7f7;
@@ -68,7 +68,7 @@ header, .main-header {
     text-decoration: none;
     color: black;
     user-select: none;
-    font-family: "arial",cursive;
+    font-family: "Calibri",cursive;
     display: flex;
     align-items: center;
 }
