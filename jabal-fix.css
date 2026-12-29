@@ -12,10 +12,11 @@
 *:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) { font-family: Calibri, Arial, sans-serif !important; }
 code, pre { font-family: Calibri, Arial, sans-serif !important; }
 
-/* ---------- 1 · Header / nav: enlarged slightly, shifted leftward, all inline ---------- */
+/* ---------- 1 · Header / nav: taller floating header, search left, nav items right ---------- */
 .main-header, header.main-header {
   display: flex !important; align-items: center !important; justify-content: flex-start !important;
-  flex-wrap: wrap !important; gap: 24px !important; padding: 16px 24px !important;
+  flex-wrap: nowrap !important; gap: 24px !important; padding: 22px 28px !important;
+  min-height: 92px !important; box-sizing: border-box !important;
   background: #fff !important; position: sticky !important; top: 0 !important; z-index: 1000 !important;
 }
 body.dark .main-header { background: #1e1e1e !important; }
@@ -24,9 +25,9 @@ body.dark .main-header { background: #1e1e1e !important; }
 body.dark #logo a { color: #fff !important; }
 
 .main-header nav, .main-header .navigate, #mainNav, .ck-topnav, .wallet-topnav, .fav-topnav, .settings-topnav {
-  display: flex !important; align-items: center !important; flex-wrap: wrap !important;
-  gap: 26px !important; margin-left: 12px !important; position: static !important;
-  justify-content: flex-start !important; flex: 1 1 auto !important; min-width: 0 !important;
+  display: flex !important; align-items: center !important; flex-wrap: nowrap !important;
+  gap: 32px !important; margin-left: 16px !important; position: static !important;
+  justify-content: flex-end !important; flex: 1 1 auto !important; min-width: 0 !important;
 }
 /* links: slightly enlarged, underline transition black in light mode / white in dark mode */
 .main-header nav a, .main-header .navigate a, #mainNav a {
@@ -63,10 +64,10 @@ body.dark .main-header nav a:hover::after, body.dark .main-header .navigate a:ho
 }
 
 #productSearch {
-  flex: 1 1 200px !important; max-width: 280px !important; min-width: 150px !important;
-  width: auto !important; margin: 0 !important; font-size: 17px !important; padding: 11px 16px !important;
+  flex: 0 1 260px !important; max-width: 280px !important; min-width: 150px !important;
+  width: 260px !important; margin: 0 auto 0 0 !important; font-size: 17px !important; padding: 11px 16px !important;
 }
-.search-container { flex: 1 1 200px !important; max-width: 280px !important; min-width: 150px !important; }
+.search-container { flex: 0 1 260px !important; max-width: 280px !important; min-width: 150px !important; margin-right: auto !important; }
 .signin-btn {
   white-space: nowrap !important; flex: 0 0 auto !important; background: red !important; color: #fff !important;
   border: none !important; border-radius: 999px !important; padding: 12px 22px !important;
@@ -149,13 +150,13 @@ body.jabal-logged-in .user-profile { display: inline-flex !important; }
   .hamburger-btn { order: 3 !important; margin-left: 8px !important; }
 }
 
-/* ---------- 5 · HERO: full-page banner ---------- */
+/* ---------- 5 · HERO: fits viewport below the taller header without overflow ---------- */
 .hero-section {
   margin-top: 0 !important;
   position: relative !important;
   width: 100% !important;
-  height: calc(100vh - 76px) !important;
-  min-height: 540px !important;
+  height: calc(100vh - 92px) !important;
+  min-height: 480px !important;
   overflow: hidden !important;
 }
 .hero-section img {
@@ -182,19 +183,28 @@ body.jabal-logged-in .user-profile { display: inline-flex !important; }
 }
 .order-btm a { color: #fff !important; text-decoration: none !important; }
 
-/* ---------- 6 · PRODUCT CARDS: Home and Menu share one blueprint ----------- */
+/* ---------- 6 · PRODUCT CARDS: slightly enlarged with more height ----------- */
 .product-section { margin: 40px 0 !important; }
 .product-wrapper {
   display: flex !important; justify-content: space-between !important; flex-wrap: wrap !important;
-  margin: 60px 40px !important; gap: 20px !important; padding: 0 8% !important; user-select: none !important;
+  margin: 60px 40px !important; gap: 24px !important; padding: 0 5% !important; user-select: none !important;
 }
 .product-details, .product-card {
-  width: 30% !important; background: #fff !important; color: inherit !important;
+  width: 31% !important; min-height: 440px !important; background: #fff !important; color: inherit !important;
   border-radius: 20px !important; box-shadow: 0 5px 20px rgba(0, 0, 0, .05) !important;
   overflow: hidden !important; display: flex !important; flex-direction: column !important;
 }
+.product-details .product-image, .product-card .product-image {
+  height: 240px !important; width: 100% !important; overflow: hidden !important; flex: 0 0 auto !important;
+}
+.product-details .product-image img, .product-card .product-image img {
+  height: 100% !important; width: 100% !important; object-fit: cover !important; display: block !important;
+}
 body.dark .product-details, body.dark .product-card { background: #1e1e1e !important; }
-.product-info { padding: 10px !important; text-align: center !important; }
+.product-info {
+  padding: 18px 16px 22px !important; text-align: center !important;
+  flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+}
 .product-info h2 { font-size: 20px !important; margin-bottom: 5px !important; font-weight: 700 !important; color: #111 !important; }
 body.dark .product-info h2 { color: #fff !important; }
 .subtitle { font-size: 14px !important; color: #555 !important; margin-bottom: 5px !important; }
