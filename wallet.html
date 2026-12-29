@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="wallet.css">
   <link rel="stylesheet" href="design-system.css">
   <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="liquid.css">
+  <link rel="stylesheet" href="jabal-fix.css">
 </head>
 <body>
   <header class="main-header">
@@ -57,8 +59,8 @@
         </div>
 
         <div class="method-tabs" role="tablist">
-          <button type="button" class="method-tab active" data-method="mobile"><i class="fa-solid fa-mobile-screen"></i> Mobile Money</button>
-          <button type="button" class="method-tab" data-method="card"><i class="fa-solid fa-credit-card"></i> Card</button>
+          <button type="button" class="method-tab active" data-method="mobile"><i class="fa-solid fa-mobile-screen" style="color:#111;"></i> Mobile Money <span class="m-mtn">MTN</span></button>
+          <button type="button" class="method-tab" data-method="card"><i class="fa-solid fa-credit-card" style="color:#1a1f71;"></i> Card <span class="ck-brand-logos"><svg viewBox="0 0 48 16"><text x="0" y="13" font-size="15" font-weight="900" font-style="italic" fill="#1a1f71">VISA</text></svg><svg viewBox="0 0 40 24"><circle cx="15" cy="12" r="9" fill="#eb001b"/><circle cx="25" cy="12" r="9" fill="#f79e1b" fill-opacity="0.85"/></svg></span></button>
         </div>
 
         <!-- Mobile Money -->
@@ -79,11 +81,16 @@
               <option value="AT">AT Money</option>
             </select>
           </div>
-          <button type="button" class="wallet-pay-btn" id="payMobileBtn"><i class="fa-solid fa-mobile-screen"></i> Pay with Paystack</button>
+          <button type="button" class="wallet-pay-btn" id="payMobileBtn"><i class="fa-solid fa-mobile-screen"></i> Pay GH₵ <span class="pay-amount-echo">50.00</span> with <span class="m-paystack">Paystack</span></button>
         </div>
 
         <!-- Card -->
         <div id="cardPanel" style="display:none;">
+          <div class="pay-card-preview" aria-hidden="true">
+            <div class="pc-top"><span class="pc-chip"></span><span class="pc-brand" id="payCardBrand"></span></div>
+            <div class="pc-num" id="payCardNum">•••• •••• •••• ••••</div>
+            <div class="pc-row"><span id="payCardName">YOUR NAME</span><span>Visa / Mastercard</span></div>
+          </div>
           <div class="wallet-field">
             <label for="cardName">Name on card</label>
             <input type="text" id="cardName" placeholder="e.g. Ama Serwaa" autocomplete="cc-name">
@@ -103,13 +110,14 @@
               <input type="password" id="cardCvc" placeholder="123" maxlength="4" inputmode="numeric" autocomplete="cc-csc">
             </div>
           </div>
-          <button type="button" class="wallet-pay-btn" id="payCardBtn"><i class="fa-solid fa-lock"></i> Pay securely with Paystack</button>
+          <button type="button" class="wallet-pay-btn" id="payCardBtn"><i class="fa-solid fa-lock"></i> Pay GH₵ <span class="pay-amount-echo">50.00</span> securely with <span class="m-paystack">Paystack</span></button>
         </div>
 
         <div class="wallet-demo-panel" id="walletDemoPanel" style="display:none;">
           <p id="walletDemoText"></p>
           <div class="wallet-demo-actions">
-            <button type="button" class="wallet-demo-confirm" id="walletDemoConfirm">I've completed payment</button>
+            <input type="text" id="walletDemoRef" placeholder="Paystack reference e.g. JE-TOPUP-…" autocomplete="off" style="flex:1 1 200px;padding:11px 13px;border-radius:10px;">
+            <button type="button" class="wallet-demo-confirm" id="walletDemoConfirm">Verify payment</button>
             <button type="button" class="wallet-demo-cancel" id="walletDemoCancel">Cancel</button>
           </div>
         </div>
@@ -210,6 +218,10 @@
         document.querySelectorAll(".amount-chip").forEach(c => c.classList.toggle("active", c === chip));
       });
 
+      function paintAmountEcho(){ const a = Number($("depositAmount").value)||0; document.querySelectorAll(".pay-amount-echo").forEach(e=>e.textContent = a.toFixed(2)); }
+      $("depositAmount").addEventListener("input", paintAmountEcho);
+      document.querySelectorAll(".amount-chip").forEach(c=>c.addEventListener("click", ()=>setTimeout(paintAmountEcho,0)));
+      paintAmountEcho();
       function setStatus(msg, type) {
         const el = $("walletStatus");
         el.textContent = msg || "";
@@ -245,9 +257,14 @@
               email: user.email || "customer@jabaleatery.com",
               amount: Math.round(amount * 100),
               currency: "GHS",
-              ref: "JE-TOPUP-" + Date.now(),
+              ref: "JE-TOPUP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
               channels: channels,
-              callback: () => creditWallet(amount),
+              callback: (response) => {
+                const ref = (response && response.reference) || "";
+                setStatus("Verifying GH₵ " + money(amount) + " with Paystack…");
+                window.JabalPaystack.verify(ref, amount).then(() => creditWallet(amount))
+                  .catch(err => setStatus(err.message + " Wallet NOT credited.", "error"));
+              },
               onClose: () => setStatus("Payment window closed — wallet not topped up.", "error")
             });
             handler.openIframe();
@@ -257,9 +274,8 @@
           // Demo mode (no Paystack key yet): open the payment page, then confirm.
           pendingDemoAmount = amount;
           $("walletDemoText").textContent =
-            "Demo mode: a Paystack payment page has been opened for GH₵ " + money(amount) +
-            ". Complete the payment there, then tap “I've completed payment”. " +
-            "Add your Paystack public key in config.js for real in-page payments.";
+            "A Paystack payment page has been opened for exactly GH₵ " + money(amount) +
+            " (you cannot change the amount there). Pay there, then paste your Paystack reference and tap “Verify payment” — your wallet is credited only after Paystack confirms the correct amount.";
           $("walletDemoPanel").style.display = "block";
           $("walletDemoPanel").scrollIntoView({ behavior: "smooth", block: "center" });
           if (paystackLink()) window.open(paystackLink(), "_blank");
@@ -267,10 +283,15 @@
       }
       $("walletDemoConfirm").onclick = () => {
         if (!pendingDemoAmount) return;
-        $("walletDemoPanel").style.display = "none";
+        const ref = ($("walletDemoRef").value || "").trim();
+        if (!ref) { setStatus("Enter your Paystack payment reference first.", "error"); return; }
         const amt = pendingDemoAmount;
-        pendingDemoAmount = null;
-        creditWallet(amt);
+        setStatus("Verifying GH₵ " + money(amt) + " with Paystack…");
+        window.JabalPaystack.verify(ref, amt).then(() => {
+          $("walletDemoPanel").style.display = "none";
+          pendingDemoAmount = null;
+          creditWallet(amt);
+        }).catch(err => setStatus(err.message + " Wallet NOT credited.", "error"));
       };
       $("walletDemoCancel").onclick = () => {
         pendingDemoAmount = null;
@@ -316,8 +337,13 @@
       $("payCardBtn").addEventListener("click", () => {
         const amount = getAmount(); if (!amount) return;
         if (!$("cardName").value.trim()) { setStatus("Enter the name on the card.", "error"); $("cardName").focus(); return; }
-        if (cardNum.value.replace(/\D/g, "").length < 15) { setStatus("Enter a valid card number.", "error"); cardNum.focus(); return; }
+        const digits = cardNum.value.replace(/\D/g, "");
+        const brand = window.JabalCards ? JabalCards.detectBrand(digits) : "";
+        if (!brand) { setStatus("We accept Visa and Mastercard only.", "error"); cardNum.focus(); return; }
+        if (digits.length !== 16 || !(window.JabalCards && JabalCards.luhnOk(digits))) { setStatus("That " + brand + " number looks incorrect — please check it.", "error"); cardNum.focus(); return; }
         if (!/^\d{2}\/\d{2}$/.test(cardExp.value)) { setStatus("Enter the card expiry (MM/YY).", "error"); cardExp.focus(); return; }
+        const _mm = parseInt(cardExp.value.slice(0,2),10), _yy = 2000 + parseInt(cardExp.value.slice(3,5),10);
+        if (_mm < 1 || _mm > 12 || new Date(_yy, _mm, 0) < new Date()) { setStatus("That card has expired.", "error"); cardExp.focus(); return; }
         if ($("cardCvc").value.replace(/\D/g, "").length < 3) { setStatus("Enter the 3-digit CVC.", "error"); $("cardCvc").focus(); return; }
         startPayment("card", amount);
       });
@@ -358,5 +384,6 @@
       });
     });
   </script>
+  <script src="jabal-fix.js"></script>
 </body>
 </html>

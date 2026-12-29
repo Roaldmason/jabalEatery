@@ -1,0 +1,191 @@
+/* ============================================================
+   JABAL EATERY — Final blueprint pass (loaded LAST on every page)
+   Original theme restored: Arial body font, white surfaces,
+   red #c41e3a / #e11d2e accents, black text. No brown, no
+   Poppins/Inter/Palatino drift. Sizes may vary; family may not.
+   ============================================================ */
+* { font-family: Arial, Helvetica, sans-serif !important; }
+code, pre { font-family: Arial, Helvetica, sans-serif !important; }
+
+/* ---------- 1 · Nav: everything inline, profile in flow ---------- */
+.main-header, header.main-header {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  flex-wrap: nowrap !important; gap: 12px !important; padding: 10px 18px !important;
+  background: #fff !important; position: sticky !important; top: 0 !important; z-index: 1000 !important;
+}
+body.dark .main-header { background: #1e1e1e !important; }
+#logo { margin: 0 !important; flex: 0 0 auto !important; }
+.main-header nav, .main-header .navigate, #mainNav, .ck-topnav, .wallet-topnav, .fav-topnav, .settings-topnav {
+  display: flex !important; align-items: center !important; flex-wrap: nowrap !important;
+  gap: 12px !important; margin-left: auto !important; position: static !important;
+}
+.main-header nav a, .main-header .navigate a, #mainNav a { margin: 0 !important; white-space: nowrap !important; font-size: 15px !important; color: #222 !important; }
+body.dark .main-header nav a { color: #f5f5f5 !important; }
+#productSearch { flex: 0 1 200px !important; min-width: 110px !important; width: auto !important; margin: 0 !important; }
+.signin-btn { white-space: nowrap !important; flex: 0 0 auto !important; background: #c41e3a !important; color: #fff !important; border: none !important; border-radius: 999px !important; padding: 9px 16px !important; font-weight: 700 !important; cursor: pointer !important; }
+#cartIcon, .floating-cart {
+  position: relative !important; top:auto !important; left:auto !important; right:auto !important; bottom:auto !important;
+  margin: 0 !important; flex: 0 0 auto !important; background: #111 !important; color: #fff !important;
+  border-radius: 999px !important; padding: 9px 14px !important; display: inline-flex !important; align-items: center !important; cursor: pointer !important;
+}
+#cartIcon #cartCount, .floating-cart #cartCount {
+  position: absolute !important; top: -8px !important; right: -8px !important; margin: 0 !important;
+  min-width: 20px !important; height: 20px !important; padding: 0 5px !important; border-radius: 999px !important;
+  background: #e11d2e !important; color: #fff !important; font-size: 11px !important; font-weight: 800 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #fff !important;
+}
+.user-profile { position: relative !important; margin: 0 !important; padding: 0 !important; flex: 0 0 auto !important; display: inline-flex !important; align-items: center !important; }
+.profile-pic { width: 40px !important; height: 40px !important; border-radius: 50% !important; background: #c41e3a !important; color: #fff !important; flex: 0 0 auto !important; }
+.profile-menu { position: absolute !important; top: calc(100% + 10px) !important; right: 0 !important; margin-top: 0 !important; z-index: 1200 !important; }
+#darkToggle { flex: 0 0 auto !important; background: transparent !important; border: 1px solid #ddd !important; border-radius: 999px !important; width: 38px !important; height: 38px !important; cursor: pointer !important; }
+.user-balance { margin: 0 !important; white-space: nowrap !important; flex: 0 0 auto !important; }
+@media (max-width: 980px) {
+  .hamburger-btn { display: inline-flex !important; margin-left: auto !important; }
+  .main-header nav, .main-header .navigate, #mainNav { display: none !important; }
+  .main-header nav.open, .main-header .navigate.open, #mainNav.open {
+    display: flex !important; position: absolute !important; top: 100% !important; left: 0 !important; right: 0 !important;
+    flex-direction: column !important; align-items: flex-start !important; background: #fff !important; padding: 14px 6% !important;
+    box-shadow: 0 12px 24px rgba(0,0,0,.1) !important;
+  }
+  body.dark .main-header nav.open, body.dark #mainNav.open { background: #1e1e1e !important; }
+  #productSearch { width: 100% !important; flex-basis: auto !important; }
+}
+
+/* ---------- 2 · Product cards: centred price 300.00, red pill button ---------- */
+.product-info { text-align: center !important; }
+.product-info .price, .price {
+  text-align: center !important; display: block !important; color: #e11d2e !important;
+  font-size: 20px !important; font-weight: 700 !important; margin: 6px auto 12px !important;
+}
+.cart-btn, .add-to-cart-detail {
+  display: inline-block !important; width: auto !important; max-width: 100% !important;
+  background: #e11d2e !important; color: #fff !important; border: none !important;
+  border-radius: 999px !important; padding: 10px 26px !important; font-weight: 700 !important;
+  font-size: 14px !important; cursor: pointer !important; margin: 0 auto !important;
+}
+.cart-btn:hover, .add-to-cart-detail:hover { background: #b5122f !important; opacity: 1 !important; }
+.product-details, .product-card { background: #fff !important; border-radius: 16px !important; }
+body.dark .price { color: #ff6b7a !important; }
+
+/* ---------- 3 · Cart drawer: smaller, tidier ---------- */
+.cart-sidebar { width: min(340px, 92vw) !important; border-radius: 18px 0 0 18px !important; }
+.cart-header { padding: 14px 18px !important; align-items: center !important; }
+.cart-header h2 { font-size: 17px !important; margin: 0 !important; color: #111 !important; }
+body.dark .cart-header h2 { color: #fff !important; }
+.cart-items { padding: 10px 16px !important; }
+.cart-footer { padding: 14px 18px !important; }
+.cart-footer h3 { font-size: 15px !important; margin: 0 0 10px !important; }
+.checkout-btn { background: #c41e3a !important; color: #fff !important; border-radius: 999px !important; border: none !important; padding: 11px 18px !important; font-weight: 800 !important; cursor: pointer !important; width: auto !important; }
+.cart-sidebar .checkout-btn { width: 100% !important; }
+
+/* ---------- 4 · Contact: real app links, real colours ---------- */
+.contact-item { text-decoration: none !important; color: inherit !important; border-radius: 12px !important; transition: background .15s !important; }
+a.contact-item:hover { background: rgba(196,30,58,.06) !important; }
+.contact-item .icon { width: 44px !important; height: 44px !important; border-radius: 50% !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 auto !important; }
+.contact-item.ci-mail .icon { background: #ea4335 !important; color: #fff !important; }
+.contact-item.ci-phone .icon { background: #111111 !important; color: #fff !important; }
+.contact-item.ci-whatsapp .icon { background: #25d366 !important; color: #fff !important; }
+.contact-item.ci-location .icon { background: #c41e3a !important; color: #fff !important; }
+.contact-item .ci-open { margin-left: auto !important; font-size: 12px !important; color: #c41e3a !important; font-weight: 700 !important; white-space: nowrap !important; }
+
+/* ---------- 5 · Back buttons ---------- */
+.jabal-back-btn {
+  display: inline-flex !important; align-items: center !important; gap: 8px !important;
+  background: #fff !important; color: #c41e3a !important; border: 1.5px solid #c41e3a !important;
+  border-radius: 999px !important; padding: 8px 16px !important; font-weight: 700 !important;
+  font-size: 14px !important; text-decoration: none !important; cursor: pointer !important; margin: 0 !important;
+}
+body.dark .jabal-back-btn { background: #1e1e1e !important; color: #ff8fa3 !important; border-color: #ff8fa3 !important; }
+.jabal-back-btn:hover { background: #c41e3a !important; color: #fff !important; }
+
+/* ---------- 6 · Checkout: vertical, liquid-glass, red text ---------- */
+.ck-bg { background: radial-gradient(900px 500px at 15% -10%, #ffd6dd 0%, transparent 60%), radial-gradient(800px 480px at 105% 110%, #ffc9c9 0%, transparent 55%), linear-gradient(150deg, #fff5f6, #ffeef0 55%, #fff) !important; }
+.checkout-wrap { padding: 16px 14px 48px !important; }
+.checkout-card.glass {
+  width: min(680px, 96vw) !important; padding: 22px 22px 20px !important; border-radius: 24px !important;
+  background: rgba(255,255,255,.55) !important; border: 1px solid rgba(255,255,255,.7) !important;
+  backdrop-filter: blur(18px) saturate(1.5) !important; -webkit-backdrop-filter: blur(18px) saturate(1.5) !important;
+  box-shadow: 0 24px 60px rgba(181,18,47,.20), inset 0 1px 0 rgba(255,255,255,.8) !important; color: #b5122f !important;
+}
+body.dark .checkout-card.glass { background: rgba(40,14,22,.55) !important; color: #ffb3c0 !important; border-color: rgba(255,255,255,.18) !important; }
+.ck-grid { display: flex !important; flex-direction: column !important; gap: 20px !important; }
+.ck-summary { order: 1 !important; }
+.ck-form-col { order: 2 !important; }
+.ck-summary h2, .ck-form-col h1, .ck-gate h2 { color: #b5122f !important; font-size: 1.3rem !important; }
+body.dark .ck-summary h2, body.dark .ck-form-col h1 { color: #ffb3c0 !important; }
+.ck-field label { color: #b5122f !important; }
+body.dark .ck-field label { color: #ffb3c0 !important; }
+.checkout-card.glass input, .checkout-card.glass select, .checkout-card.glass textarea { color: #8f0f27 !important; background: rgba(255,255,255,.75) !important; }
+.checkout-totals, .checkout-order-summary { background: rgba(255,255,255,.5) !important; }
+.ck-eyebrow { color: #c41e3a !important; }
+/* Payment / order tiles: one column (vertical), real worldwide colours */
+.ck-tiles { display: flex !important; flex-direction: column !important; gap: 10px !important; }
+.ck-tile { flex-direction: row !important; align-items: center !important; text-align: left !important; gap: 12px !important; padding: 12px 14px !important; }
+.ck-tile i { font-size: 22px !important; width: 34px !important; text-align: center !important; flex: 0 0 auto !important; }
+.ck-tile.ico-cash i { color: #16a34a !important; }          /* cash = green */
+.ck-tile.ico-wallet i { color: #92400e !important; }        /* wallet = brown (worldwide wallet colour) */
+.ck-tile.ico-card i { color: #1a1f71 !important; }          /* card = Visa navy */
+.ck-tile.ico-mobile i { color: #111111 !important; }       /* phone = black */
+.ck-tile.ico-delivery i { color: #111111 !important; }     /* delivery bike = black */
+.ck-tile.ico-pickup i { color: #c41e3a !important; }       /* store = brand red */
+.ck-tile span { margin: 0 !important; }
+.ck-tile small { margin-left: auto !important; text-align: right !important; }
+.pay-now-btn { background: #c41e3a !important; border-radius: 999px !important; color: #fff !important; width: 100% !important; padding: 14px !important; font-weight: 800 !important; font-size: 16px !important; cursor: pointer !important; border: none !important; }
+#checkoutMap { height: 240px !important; border-radius: 16px !important; border: 1px solid rgba(196,30,58,.35) !important; z-index: 0 !important; margin-top: 8px !important; }
+.ck-brand-logos { display: inline-flex !important; gap: 8px !important; align-items: center !important; margin-left: 8px !important; vertical-align: middle !important; }
+.ck-brand-logos svg { height: 22px !important; width: auto !important; }
+.card-brand-chip { font-weight: 800 !important; font-size: 13px !important; margin-top: 6px !important; min-height: 18px !important; }
+.card-brand-chip.ok { color: #15803d !important; }
+.card-brand-chip.bad { color: #dc2626 !important; }
+.demo-ref-row { display: flex !important; gap: 8px !important; flex-wrap: wrap !important; margin-top: 10px !important; }
+.demo-ref-row input { flex: 1 1 200px !important; }
+
+/* ---------- 7/8 · Menu: centred black heading, short red underline ---------- */
+.dessert { text-align: center !important; margin: 34px 6% 6px !important; scroll-margin-top: 120px !important; }
+html body .dessert h2 {
+  text-align: center !important; position: static !important; left: auto !important; margin: 0 !important;
+  color: #111111 !important; font-size: 1.55rem !important; font-weight: 800 !important; letter-spacing: .14em !important; text-transform: uppercase !important;
+}
+html body .dessert h2::after {
+  content: "" !important; display: block !important; position: static !important;
+  width: 56px !important; height: 3px !important; background: #e11d2e !important; border-radius: 3px !important; margin: 8px auto 0 !important;
+}
+body.dark .dessert h2 { color: #ffffff !important; }
+.product-bar { display: flex !important; justify-content: center !important; flex-wrap: wrap !important; gap: 6px 18px !important; padding: 10px 4% !important; }
+.product-bar a { margin: 0 !important; white-space: nowrap !important; }
+
+/* ---------- 9 · Profile: red/white only, phone-only editing ---------- */
+.profile-page h1, .settings-card h3, .wallet-title h1, .favorites-title h1 { color: #b5122f !important; }
+body.dark .profile-page h1, body.dark .settings-card h3, body.dark .wallet-title h1, body.dark .favorites-title h1 { color: #ff8fa3 !important; }
+#editNameBtn, #editEmailBtn { display: none !important; }
+.settings-row .profile-lock-note { font-size: 12px !important; color: #888 !important; }
+
+/* ---------- 10 · Wallet / deposit: Spotify-style card preview ---------- */
+.wallet-page { max-width: 720px !important; }
+.wallet-panel { background: #fff !important; border: 1px solid #f3d3d9 !important; border-radius: 20px !important; }
+body.dark .wallet-panel { background: #22141a !important; border-color: #4a2430 !important; }
+.pay-card-preview {
+  border-radius: 18px !important; padding: 18px 20px !important; color: #fff !important; margin: 14px 0 !important;
+  background: linear-gradient(135deg, #2b2b3a 0%, #111827 55%, #b5122f 130%) !important;
+  box-shadow: 0 16px 34px rgba(0,0,0,.28) !important; min-height: 150px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important;
+}
+.pay-card-preview .pc-top { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; }
+.pay-card-preview .pc-chip { width: 42px !important; height: 30px !important; border-radius: 7px !important; background: linear-gradient(135deg,#f6d365,#d9a441) !important; }
+.pay-card-preview .pc-num { font-size: 19px !important; letter-spacing: .12em !important; font-weight: 700 !important; margin-top: 10px !important; }
+.pay-card-preview .pc-row { display: flex !important; justify-content: space-between !important; font-size: 12px !important; opacity: .9 !important; text-transform: uppercase !important; }
+.pay-card-preview .pc-brand svg { height: 26px !important; width: auto !important; }
+.method-tab .m-mtn { color: #111 !important; background: #ffcc00 !important; border-radius: 6px !important; padding: 1px 7px !important; font-weight: 900 !important; }
+.method-tab .m-paystack { color: #00a9ce !important; font-weight: 900 !important; }
+.wallet-history-ico-plus { color: #15803d !important; } .wallet-history-ico-minus { color: #b5122f !important; }
+
+/* ---------- 11 · Auth: red liquid-glass ---------- */
+.auth-overlay { background: rgba(120,10,30,.45) !important; backdrop-filter: blur(8px) !important; }
+.auth-modal {
+  background: rgba(185,18,47,.52) !important; border: 1px solid rgba(255,255,255,.45) !important;
+  backdrop-filter: blur(20px) saturate(1.6) !important; -webkit-backdrop-filter: blur(20px) saturate(1.6) !important;
+  box-shadow: 0 30px 80px rgba(120,10,30,.45), inset 0 1px 0 rgba(255,255,255,.5) !important; border-radius: 24px !important;
+}
+#darkToggle { color: inherit !important; }
+
+/* Order-history: no balance pill (handled in JS too) */
+body.page-order-history #userBalance { display: none !important; }

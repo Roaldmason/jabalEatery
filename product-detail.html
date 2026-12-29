@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="product-detail.css">
   <link rel="stylesheet" href="design-system.css">
+  <link rel="stylesheet" href="liquid.css">
+  <link rel="stylesheet" href="jabal-fix.css">
 </head>
 <body>
   <header>
@@ -65,7 +67,7 @@
 
       document.getElementById("productName").textContent = name || "Product";
       document.getElementById("productDesc").textContent = desc || "Delicious meal from Jabal Eatery.";
-      document.getElementById("productPrice").textContent = "GH₵ " + price;
+      document.getElementById("productPrice").textContent = "GH₵ " + Number(price||0).toFixed(2);
       document.getElementById("productImage").src = image || "img/chocolate-frappuccino-table.jpg";
       document.getElementById("productImage").alt = name;
 
@@ -88,5 +90,6 @@
       });
     })();
   </script>
+  <script src="jabal-fix.js"></script>
 </body>
 </html>

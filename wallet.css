@@ -12,7 +12,7 @@ body.dark .wallet-topnav > a { color: #f5f5f5; }
 .wallet-page { max-width: 680px; margin: 0 auto; padding: 24px 20px 70px; }
 .wallet-title { display: flex; align-items: center; gap: 12px; margin: 2px 0 18px; }
 .wallet-title h1 {
-  margin: 0; font-size: 1.5rem; color: #7f1d1d;
+  margin: 0; font-size: 1.5rem; color: #b5122f;
   font-family: "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .02em;
 }
 body.dark .wallet-title h1 { color: #fecdd3; }
@@ -28,7 +28,7 @@ body.dark .wallet-title h1 { color: #fecdd3; }
 }
 .balance-card.promo {
   background: linear-gradient(135deg, #fff5f6, #ffe4e8);
-  color: #7f1d1d;
+  color: #b5122f;
   border: 1px dashed #e8a3b0;
   box-shadow: none;
 }

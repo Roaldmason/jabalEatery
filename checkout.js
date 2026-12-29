@@ -229,7 +229,7 @@
       customerName: $("checkoutName").value.trim(),
       customerPhone: $("checkoutPhone").value.trim(),
       address: isPickup() ? "Pickup at Jabal Eatery" : ($("deliveryAddress").value.trim() || ""),
-      coords: savedCoords,
+      coords: (window.__jabalDeliveryCoords || savedCoords),
       orderType: isPickup() ? "pickup" : "delivery",
       date: new Date().toISOString(),
       status: "ordered"
@@ -273,9 +273,18 @@
         email: user.email || "customer@jabaleatery.com",
         amount: Math.round(t.total * 100),
         currency: "GHS",
-        ref: "JE-" + Date.now(),
+        ref: "JE-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
         channels: channels,
-        callback: function () { placeOrder("paid"); },
+        callback: function (response) {
+          var ref = (response && response.reference) || "";
+          setStatus("Verifying payment of GH\u20b5 " + money(t.total) + " with Paystack\u2026", "");
+          window.JabalPaystack.verify(ref, t.total).then(function () {
+            setStatus("Payment verified \u2713 Placing your order\u2026", "success");
+            placeOrder("paid");
+          }).catch(function (err) {
+            setStatus(err.message + " Your order has NOT been placed.", "error");
+          });
+        },
         onClose: function () { setStatus("Payment window closed — order not placed.", "error"); }
       });
       handler.openIframe();
@@ -284,12 +293,14 @@
   }
 
   function startDemoPayment(method, t) {
-    pendingPayment = { method: method };
+    pendingPayment = { method: method, total: t.total };
     $("demoPayTitle").textContent = method === "mobile" ? "Complete your Mobile Money payment" : "Complete your card payment";
     $("demoPayText").textContent =
-      "Demo mode: open our Paystack payment page, pay GH₵ " + money(t.total) +
-      ", then tap “I've completed payment” to place your order. " +
-      "Add your Paystack public key in config.js to switch to real in-page payments.";
+      "You are paying GH₵ " + money(t.total) + " to Jabal Eatery via Paystack. " +
+      "When the payment page opens, the amount is already set to GH₵ " + money(t.total) + " — you cannot change it. " +
+      "Pay there, then paste your Paystack reference below and tap “Verify payment”. Your order is placed only after Paystack confirms the correct amount was paid.";
+    var st = $("demoPayVerifyStatus"); if (st) st.textContent = "";
+    var refIn = $("demoPayRef"); if (refIn) refIn.value = "";
     $("demoPayPanel").style.display = "block";
     $("demoPayPanel").scrollIntoView({ behavior: "smooth", block: "center" });
     if (paystackLink()) window.open(paystackLink(), "_blank");
@@ -299,9 +310,14 @@
     var num = $("cardNumber");
     if (!num) return true;
     var digits = num.value.replace(/\D/g, "");
-    if (digits.length < 15) { setStatus("Enter a valid card number.", "error"); num.focus(); return false; }
+    var brand = window.JabalCards ? JabalCards.detectBrand(digits) : "";
+    if (!brand) { setStatus("We accept Visa and Mastercard only — please check the card number.", "error"); num.focus(); return false; }
+    if (digits.length !== 16 || !(window.JabalCards && JabalCards.luhnOk(digits))) { setStatus("That " + brand + " number looks incorrect — please check it and try again.", "error"); num.focus(); return false; }
     if (!$("cardName").value.trim()) { setStatus("Enter the name on the card.", "error"); $("cardName").focus(); return false; }
-    if (!/^\d{2}\/\d{2}$/.test($("cardExpiry").value)) { setStatus("Enter the card expiry (MM/YY).", "error"); $("cardExpiry").focus(); return false; }
+    var expV = $("cardExpiry").value;
+    if (!/^\d{2}\/\d{2}$/.test(expV)) { setStatus("Enter the card expiry (MM/YY).", "error"); $("cardExpiry").focus(); return false; }
+    var mm = parseInt(expV.slice(0, 2), 10), yy = 2000 + parseInt(expV.slice(3, 5), 10);
+    if (mm < 1 || mm > 12 || new Date(yy, mm, 0) < new Date()) { setStatus("That card has expired — please use a valid card.", "error"); $("cardExpiry").focus(); return false; }
     if ($("cardCvc").value.replace(/\D/g, "").length < 3) { setStatus("Enter the 3-digit CVC.", "error"); $("cardCvc").focus(); return false; }
     return true;
   }
@@ -354,6 +370,7 @@
           $("deliveryAddress").value = "GPS: " + savedCoords.lat.toFixed(5) + ", " + savedCoords.lng.toFixed(5);
         }
         btn.innerHTML = '<i class="fa-solid fa-location-dot"></i> Use my location';
+        if (window.JabalSetDeliveryCoords) JabalSetDeliveryCoords(savedCoords.lat, savedCoords.lng);
         renderSummary();
       }, function () {
         btn.innerHTML = '<i class="fa-solid fa-location-dot"></i> Use my location';
@@ -362,7 +379,18 @@
     });
 
     $("demoPayConfirm").addEventListener("click", function () {
-      if (pendingPayment) { $("demoPayPanel").style.display = "none"; placeOrder("demo-paid"); }
+      if (!pendingPayment) return;
+      var ref = ($("demoPayRef").value || "").trim();
+      var st = $("demoPayVerifyStatus");
+      if (!ref) { if (st) st.textContent = "Enter your Paystack payment reference first."; return; }
+      if (st) st.textContent = "Verifying GH\u20b5 " + money(pendingPayment.total) + " with Paystack\u2026";
+      window.JabalPaystack.verify(ref, pendingPayment.total).then(function () {
+        $("demoPayPanel").style.display = "none";
+        pendingPayment = null;
+        placeOrder("paid");
+      }).catch(function (err) {
+        if (st) st.textContent = err.message + " Your order has NOT been placed.";
+      });
     });
     $("demoPayCancel").addEventListener("click", function () {
       pendingPayment = null;

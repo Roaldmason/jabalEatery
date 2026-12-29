@@ -174,8 +174,15 @@
       .adm-sidebar-label { display: none; }
     }
   </style>
+  <link rel="stylesheet" href="liquid.css">
+  <link rel="stylesheet" href="jabal-fix.css">
 </head>
 <body>
+<script id="jabalAdminGate">
+  // Merged admin flow: admin.html (sign-in, .env credentials) -> here.
+  (function(){ try{ var a = JSON.parse(localStorage.getItem("jabalAdmin")||"null"); if(!a || !a.isAdmin){ location.replace("admin.html"); } }catch(e){ location.replace("admin.html"); } })();
+</script>
+
 
 <header class="adm-header">
   <div class="adm-logo">🍴 JABAL ADMIN</div>
@@ -945,5 +952,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
+  <script src="jabal-fix.js"></script>
 </body>
 </html>

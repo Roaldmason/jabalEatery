@@ -642,17 +642,71 @@ async function creditWallet(userId, amount, type, ref) {
 app.post('/api/payments/paystack/initialize', async (req, res) => {
   try {
     if (!process.env.PAYSTACK_SECRET_KEY) return res.status(501).json({ error: 'Paystack is not configured (PAYSTACK_SECRET_KEY).' });
-    const { amount, email, userId, phone, method } = req.body;
-    if (!amount || !email) return res.status(400).json({ error: 'amount and email are required.' });
+    const { amount, amountPesewas, reference, email, userId, phone, method, purpose } = req.body;
+    const pesewas = amountPesewas ? Math.round(Number(amountPesewas)) : (amount ? Math.round(Number(amount) * 100) : 0);
+    if (!pesewas || !email) return res.status(400).json({ error: 'amount (or amountPesewas) and email are required.' });
     const r = await fetch('https://api.paystack.co/transaction/initialize', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.PAYSTACK_SECRET_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount: Math.round(Number(amount) * 100), currency: 'GHS', email, channels: method === 'card' ? ['card'] : ['mobile_money'], metadata: { userId, phone, method } })
+      body: JSON.stringify({ amount: pesewas, currency: 'GHS', email, reference: reference || undefined, channels: method === 'card' ? ['card'] : ['mobile_money'], metadata: { userId, phone, method, purpose: purpose || 'order', expectedAmountPesewas: pesewas } })
     });
     const data = await r.json();
     if (!r.ok) return res.status(502).json({ error: data.message || 'Paystack rejected the transaction.' });
-    res.json({ success: true, authorization_url: data.data.authorization_url, reference: data.data.reference });
+    res.json({ success: true, authorization_url: data.data.authorization_url, reference: data.data.reference, amount: pesewas / 100, currency: 'GHS' });
   } catch (error) { res.status(500).json({ error: error.message }); }
+});
+
+
+// Verify a Paystack transaction BEFORE any order/deposit is confirmed.
+// The browser can never confirm payment by itself: we re-check with
+// Paystack (secret key) that status=success, currency=GHS and the
+// amount paid EXACTLY equals the amount expected (in pesewas).
+app.post('/api/payments/paystack/verify', async (req, res) => {
+  try {
+    if (!process.env.PAYSTACK_SECRET_KEY) return res.status(501).json({ success: false, error: 'Paystack secret key is not set on the server (PAYSTACK_SECRET_KEY in .env), so payments cannot be verified yet.' });
+    const { reference, expectedAmount, amountPesewas } = req.body || {};
+    if (!reference) return res.status(400).json({ success: false, error: 'Payment reference is required.' });
+    const expectedPesewas = amountPesewas ? Math.round(Number(amountPesewas)) : (expectedAmount != null ? Math.round(Number(expectedAmount) * 100) : null);
+    const r = await fetch('https://api.paystack.co/transaction/verify/' + encodeURIComponent(reference), {
+      headers: { Authorization: 'Bearer ' + process.env.PAYSTACK_SECRET_KEY }
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.data) return res.status(502).json({ success: false, error: (data && data.message) || 'Paystack could not verify this reference.' });
+    const tx = data.data;
+    if (tx.status !== 'success') return res.status(400).json({ success: false, error: 'Payment is not successful (status: ' + tx.status + '). The order/deposit has NOT been confirmed.' });
+    if (tx.currency && tx.currency !== 'GHS') return res.status(400).json({ success: false, error: 'Payment currency is ' + tx.currency + ', expected GHS.' });
+    if (expectedPesewas != null && Number(tx.amount) !== expectedPesewas) {
+      return res.status(400).json({ success: false, error: 'Amount paid (GH\u20b5 ' + (Number(tx.amount) / 100).toFixed(2) + ') does not match the amount due (GH\u20b5 ' + (expectedPesewas / 100).toFixed(2) + '). The order/deposit has NOT been confirmed.' });
+    }
+    res.json({ success: true, verified: true, reference: tx.reference, amount: Number(tx.amount) / 100, currency: tx.currency || 'GHS', channel: tx.channel || '', paidAt: tx.paid_at || null });
+  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
+});
+
+// ==================== ADMIN LOGIN (.env username + password) ====================
+// Set ADMIN_USERNAME and ADMIN_PASSWORD in your .env — there is NO
+// built-in/demo admin account anywhere in the code. The returned
+// token is an HMAC of the username + a server secret.
+app.post('/api/admin/login', (req, res) => {
+  const { username, password } = req.body || {};
+  const wantUser = process.env.ADMIN_USERNAME || '';
+  const wantPass = process.env.ADMIN_PASSWORD || '';
+  if (!wantUser || !wantPass) return res.status(501).json({ success: false, error: 'ADMIN_USERNAME / ADMIN_PASSWORD are not set in .env yet. Set them, restart the server, then sign in.' });
+  if (!username || !password) return res.status(400).json({ success: false, error: 'Username and password are required.' });
+  const crypto = require('crypto');
+  const safeEq = (a, b) => { try { const ba = Buffer.from(String(a)), bb = Buffer.from(String(b)); return ba.length === bb.length && crypto.timingSafeEqual(ba, bb); } catch (e) { return false; } };
+  if (!safeEq(username.trim(), wantUser) || !safeEq(password, wantPass)) return res.status(401).json({ success: false, error: 'Incorrect admin username or password.' });
+  const secret = process.env.ADMIN_TOKEN_SECRET || wantPass;
+  const token = crypto.createHmac('sha256', secret).update('jabal-admin:' + wantUser).digest('hex');
+  res.json({ success: true, token, username: wantUser, isAdmin: true });
+});
+
+// Public config the browser may read (keys that are safe to expose)
+app.get('/api/config/public', (req, res) => {
+  res.json({
+    googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || '',
+    paystackConfigured: !!process.env.PAYSTACK_SECRET_KEY,
+    googleConfigured: !!process.env.GOOGLE_CLIENT_ID
+  });
 });
 
 // Paystack webhook — signature needs the RAW body, so parse this route raw.
