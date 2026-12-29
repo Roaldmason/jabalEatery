@@ -8,47 +8,73 @@
    override them any more, which is what used to fight the redesign.
    ============================================================ */
 
-/* ---------- 0 · Default font: Calibri, everywhere ---------- */
-* { font-family: Calibri, Arial, sans-serif !important; }
+/* ---------- 0 · Default font: Calibri, everywhere (preserve Font Awesome icons) ---------- */
+*:not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands) { font-family: Calibri, Arial, sans-serif !important; }
 code, pre { font-family: Calibri, Arial, sans-serif !important; }
 
-/* ---------- 1 · Header / nav: original size, uncrowded, all inline ---------- */
+/* ---------- 1 · Header / nav: enlarged slightly, shifted leftward, all inline ---------- */
 .main-header, header.main-header {
-  display: flex !important; align-items: center !important; justify-content: space-between !important;
-  flex-wrap: wrap !important; gap: 16px !important; padding: 16px 18px !important;
+  display: flex !important; align-items: center !important; justify-content: flex-start !important;
+  flex-wrap: wrap !important; gap: 24px !important; padding: 16px 24px !important;
   background: #fff !important; position: sticky !important; top: 0 !important; z-index: 1000 !important;
 }
 body.dark .main-header { background: #1e1e1e !important; }
 #logo { margin: 0 !important; flex: 0 0 auto !important; }
-#logo a { font-size: 26px !important; font-weight: 800 !important; color: #111 !important; white-space: nowrap !important; }
+#logo a { font-size: 28px !important; font-weight: 800 !important; color: #111 !important; white-space: nowrap !important; }
 body.dark #logo a { color: #fff !important; }
 
 .main-header nav, .main-header .navigate, #mainNav, .ck-topnav, .wallet-topnav, .fav-topnav, .settings-topnav {
   display: flex !important; align-items: center !important; flex-wrap: wrap !important;
-  gap: 22px !important; margin-left: auto !important; position: static !important;
-  justify-content: flex-end !important; min-width: 0 !important;
+  gap: 26px !important; margin-left: 12px !important; position: static !important;
+  justify-content: flex-start !important; flex: 1 1 auto !important; min-width: 0 !important;
 }
-/* links: back to the original nav size/font, no stray right margins */
+/* links: slightly enlarged, underline transition black in light mode / white in dark mode */
 .main-header nav a, .main-header .navigate a, #mainNav a {
+  position: relative !important;
   margin: 0 !important; white-space: nowrap !important;
-  font-size: 20px !important; font-weight: 700 !important; line-height: 1.2 !important; color: #333 !important;
+  font-size: 22px !important; font-weight: 700 !important; line-height: 1.2 !important; color: #333 !important;
 }
 .main-header nav a:hover, .main-header .navigate a:hover, #mainNav a:hover { color: red !important; }
 body.dark .main-header nav a { color: #f5f5f5 !important; }
+.main-header nav a::after, .main-header .navigate a::after, #mainNav a::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  bottom: -5px !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 3px !important;
+  background-color: #000 !important;
+  border-radius: 5px !important;
+  transform: scaleX(0) !important;
+  transform-origin: center !important;
+  transition: transform 0.3s ease !important;
+}
+.main-header nav a:hover::after, .main-header .navigate a:hover::after, #mainNav a:hover::after {
+  transform: scaleX(1) !important;
+}
+body.dark .main-header nav a::after, body.dark .main-header .navigate a::after, body.dark #mainNav a::after {
+  background-color: #fff !important;
+  width: 100% !important;
+  transform: scaleX(0) !important;
+}
+body.dark .main-header nav a:hover::after, body.dark .main-header .navigate a:hover::after, body.dark #mainNav a:hover::after {
+  transform: scaleX(1) !important;
+}
 
 #productSearch {
-  flex: 1 1 190px !important; max-width: 270px !important; min-width: 140px !important;
-  width: auto !important; margin: 0 !important; font-size: 16px !important; padding: 10px 14px !important;
+  flex: 1 1 200px !important; max-width: 280px !important; min-width: 150px !important;
+  width: auto !important; margin: 0 !important; font-size: 17px !important; padding: 11px 16px !important;
 }
-.search-container { flex: 1 1 190px !important; max-width: 270px !important; min-width: 140px !important; }
+.search-container { flex: 1 1 200px !important; max-width: 280px !important; min-width: 150px !important; }
 .signin-btn {
   white-space: nowrap !important; flex: 0 0 auto !important; background: red !important; color: #fff !important;
-  border: none !important; border-radius: 999px !important; padding: 11px 20px !important;
-  font-weight: 700 !important; font-size: 16px !important; cursor: pointer !important;
+  border: none !important; border-radius: 999px !important; padding: 12px 22px !important;
+  font-weight: 700 !important; font-size: 17px !important; cursor: pointer !important;
 }
 #darkToggle {
   flex: 0 0 auto !important; background: transparent !important; border: 1px solid #ddd !important;
-  border-radius: 999px !important; width: 42px !important; height: 42px !important; font-size: 17px !important;
+  border-radius: 999px !important; width: 44px !important; height: 44px !important; font-size: 19px !important;
   color: inherit !important; cursor: pointer !important;
 }
 body.dark #darkToggle { border-color: #444 !important; }
@@ -56,18 +82,19 @@ body.dark #darkToggle { border-color: #444 !important; }
 #userBalance { display: none !important; }
 body.jabal-logged-in #userBalance.show-balance { display: inline-flex !important; }
 
-/* ---------- 2 · CART PILL: always in the nav flow, never hidden ----------
-   The "cart button vanished" bug: menu.css had .floating-cart {
-   position:absolute; margin-left:-50px } and the shared header hid the
-   whole nav under 980px. Both are fixed — the pill stays in flow.       */
+/* ---------- 2 · CART PILL: always in the nav flow, icon always visible ---------- */
 #cartIcon, .floating-cart {
   position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
   margin: 0 !important; flex: 0 0 auto !important;
   display: inline-flex !important; visibility: visible !important; opacity: 1 !important;
   align-items: center !important; justify-content: center !important; gap: 8px !important;
   background: #000 !important; color: #fff !important;
-  border-radius: 50px !important; padding: 14px 20px !important; font-size: 18px !important;
-  min-width: 54px !important; cursor: pointer !important; z-index: 1001 !important;
+  border-radius: 50px !important; padding: 13px 20px !important; font-size: 20px !important;
+  min-width: 56px !important; cursor: pointer !important; z-index: 1001 !important;
+}
+#cartIcon i, .floating-cart i {
+  display: inline-block !important; visibility: visible !important; opacity: 1 !important;
+  color: #fff !important; font-size: 20px !important; line-height: 1 !important;
 }
 body.dark #cartIcon, body.dark .floating-cart { background: #2a2a2a !important; color: #fff !important; }
 #cartIcon #cartCount, .floating-cart #cartCount, .floating-cart span {
@@ -122,14 +149,32 @@ body.jabal-logged-in .user-profile { display: inline-flex !important; }
   .hamburger-btn { order: 3 !important; margin-left: 8px !important; }
 }
 
-/* ---------- 5 · HERO: original blueprint size ---------- */
-.hero-section { margin-top: 15px !important; position: relative !important; }
-.hero-section img { height: 430px !important; width: 100% !important; object-fit: cover !important; }
-.hero-section .text {
-  position: absolute !important; margin-left: 20px !important; top: 20% !important;
-  font-weight: bold !important; color: #fff !important;
+/* ---------- 5 · HERO: full-page banner ---------- */
+.hero-section {
+  margin-top: 0 !important;
+  position: relative !important;
+  width: 100% !important;
+  height: calc(100vh - 76px) !important;
+  min-height: 540px !important;
+  overflow: hidden !important;
 }
-.hero-section .text h1 { font-size: 2em !important; }
+.hero-section img {
+  height: 100% !important;
+  width: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+.hero-section .text {
+  position: absolute !important;
+  left: 4% !important;
+  margin-left: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  font-weight: bold !important;
+  color: #fff !important;
+}
+.hero-section .text h1 { font-size: 3.2em !important; line-height: 1.15 !important; margin-bottom: 12px !important; }
+.hero-section .text h2 { font-size: 1.8em !important; line-height: 1.3 !important; margin-bottom: 14px !important; }
 .order-btm {
   background-color: red !important; color: #fff !important; padding: 15px 40px !important;
   border: none !important; font-weight: bold !important; border-radius: 20px !important;
