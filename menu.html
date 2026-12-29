@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Menu — Jabal Eatery</title>
+  <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
+  <link rel="icon" type="image/png" href="images/jabal-logo.png">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="main-header">
+  <h2 id="logo"><a href="home.html">JABAL EATERY 🍴</a></h2>
+  <nav class="navigate" id="mainNav">
+    <div class="search-container">
+      <input type="text" id="productSearch" placeholder="Search for food...">
+    </div>
+    <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+    <div id="userBalance" class="user-balance" style="display:none" title="Your balance">
+      💳 GH₵ <span id="balanceAmount">0.00</span>
+    </div>
+    <a href="home.html">Home</a>
+    <a href="contact-us.html">Contact Us</a>
+    <div class="floatin-cart" id="cartIcon">🛒 <span id="cartCount">0</span></div>
+    <button id="signin" type="button" class="signin-btn">Sign in / Up</button>
+    <div id="userProfile" class="user-profile" style="display:none;">
+      <div id="profilePic" class="profile-pic">U</div>
+      <ul id="profileMenu" class="profile-menu">
+        <li id="myOrders">My Orders<i class="fa-solid fa-box" id="order"></i></li>
+        <li id="walletLink">Payment &amp; Wallet<i class="fa-solid fa-wallet" id="wallet"></i></li>
+        <li id="favoritesLink">My Favorites<i class="fa-solid fa-bookmark" id="favorites"></i></li>
+        <li id="updateProfilePic">Settings<i class="fa-solid fa-gear" id="settings"></i></li>
+        <li id="logoutBtn">Logout<i class="fa-solid fa-right-from-bracket" id="logout"></i></li>
+      </ul>
+    </div>
+    <button id="darkToggle">🌙</button>
+  </nav>
+</header>
+
+<!-- ===== CART ===== -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h2>Your Cart</h2>
+    <span id="closeCart" style="cursor:pointer;">✖</span>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <h3>Total: GH₵ <span id="cartTotal">0.00</span></h3>
+    <button class="checkout-btn" id="checkoutBtn">PROCEED TO CHECKOUT</button>
+  </div>
+</div>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="auth-overlay" id="authOverlay"></div>
+<div class="auth-modal auth-single-page" id="authModal">
+  <div class="auth-modal-body">
+    <form class="auth-form active" id="signinForm">
+      <h2 id="authModalTitle">WELCOME BACK</h2>
+      <div class="input-group">
+        <input type="email" id="signinEmail" placeholder="Email address" required>
+      </div>
+      <button type="button" class="auth-btn" id="sendOtpSignin">Send OTP</button>
+      <div class="input-group otp-box-group" id="signinOtpBoxes"
+           style="display:none;gap:8px;justify-content:center;flex-direction:row;">
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric"
+               style="width:44px;height:50px;text-align:center;font-size:1.3rem;font-weight:700;border:2px solid #e0e0e0;border-radius:10px;outline:none;font-family:inherit;">
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric"
+               style="width:44px;height:50px;text-align:center;font-size:1.3rem;font-weight:700;border:2px solid #e0e0e0;border-radius:10px;outline:none;font-family:inherit;">
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric"
+               style="width:44px;height:50px;text-align:center;font-size:1.3rem;font-weight:700;border:2px solid #e0e0e0;border-radius:10px;outline:none;font-family:inherit;">
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric"
+               style="width:44px;height:50px;text-align:center;font-size:1.3rem;font-weight:700;border:2px solid #e0e0e0;border-radius:10px;outline:none;font-family:inherit;">
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric"
+               style="width:44px;height:50px;text-align:center;font-size:1.3rem;font-weight:700;border:2px solid #e0e0e0;border-radius:10px;outline:none;font-family:inherit;">
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric"
+               style="width:44px;height:50px;text-align:center;font-size:1.3rem;font-weight:700;border:2px solid #e0e0e0;border-radius:10px;outline:none;font-family:inherit;">
+      </div>
+      <button type="submit" class="auth-btn">Sign In</button>
+      <p class="auth-switch">Don't have an account?
+        <button type="button" class="auth-signup-btn" id="goToSignup">Sign Up</button>
+      </p>
+    </form>
+    <form class="auth-form" id="signupForm">
+      <h2>CREATE ACCOUNT</h2>
+      <div class="input-group"><input type="text" id="signupName" placeholder="Full Name" required></div>
+      <div class="input-group"><input type="email" id="signupEmail" placeholder="Email address" required></div>
+      <div class="input-group"><input type="tel" id="signupPhone" placeholder="Phone number" required></div>
+      <div class="input-group"><input type="password" id="signupPassword" placeholder="Password (min. 8 chars)" required></div>
+      <div class="input-group"><input type="password" id="signupConfirm" placeholder="Confirm Password" required></div>
+      <div class="input-group referral-input-group">
+        <input type="text" id="signupReferralCode" placeholder="Referral code (optional)">
+        <span id="referralCodeStatus" class="referral-status"></span>
+      </div>
+      <div class="auth-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="agreeTerms" required> I agree to Terms &amp; Conditions
+        </label>
+      </div>
+      <button type="submit" class="auth-btn">Create Account</button>
+      <p class="auth-switch">Already have an account?
+        <button type="button" class="auth-signup-btn" id="goToSignin">Sign In</button>
+      </p>
+    </form>
+    <form class="auth-form" id="forgotPasswordForm">
+      <h2>RESET PASSWORD</h2>
+      <div class="input-group"><input type="email" id="resetEmail" placeholder="Email address" required></div>
+      <button type="submit" class="auth-btn">Send Reset Link</button>
+      <p class="auth-switch"><span class="auth-link" id="backToSignin">Back to Sign In</span></p>
+    </form>
+  </div>
+</div>
+
+<!-- ===== CATEGORY BAR ===== -->
+<div class="product-bar" id="categoryBar">
+  <a href="#" id="filterAll">ALL</a>
+  <a href="#seafood-section">SEAFOOD</a>
+  <a href="#chicken-section">CHICKEN</a>
+  <a href="#fish-section">FISH</a>
+  <a href="#dessert-section">DESSERT</a>
+  <a href="#drinks-section">DRINKS</a>
+  <a href="#snacks-section">SNACKS</a>
+</div>
+
+<!-- ============================= SEAFOOD ============================= -->
+<div class="dessert" id="seafood-section" style="display:none;"><h2>SEAFOOD</h2></div>
+<div class="product-wrapper" id="cat-seafood" style="display:none;"></div>
+
+<!-- ============================= CHICKEN ============================= -->
+<div>
+<div class="dessert" id="chicken-section"><h2>CHICKEN</h2></div>
+<div class="product-wrapper" id="cat-chicken">
+
+  <div class="product-details"a
+       data-name="Fried Crisp Chicken" data-price="300"
+       data-image="img/fried-crisp-chicken.jpg"
+       data-description="Golden crispy chicken served with fresh herbs and house sauce."
+       data-category="chicken">
+    <div class="product-image product-clickable">
+      <img src="img/fried-crisp-chicken.jpg" alt="Fried Crisp Chicken">
+    </div>
+    <div class="product-info">
+      <h2>Fried Crisp Chicken</h2>
+      <p class="subtitle">Golden crispy chicken served with fresh herbs and house sauce.</p>
+      <h3 class="price">GH₵ 300</h3>
+      <button class="cart-btn">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="product-details"
+       data-name="Crispy Chicken Strips" data-price="250"
+       data-image="img/crispy-chicken-strips.jpg"
+       data-description="Juicy crispy strips with signature dipping sauce."
+       data-category="chicken">
+    <div class="product-image product-clickable">
+      <img src="img/crispy-chicken-strips.jpg" alt="Crispy Chicken Strips">
+    </div>
+    <div class="product-info">
+      <h2>Crispy Chicken Strips</h2>
+      <p class="subtitle">Juicy crispy strips with signature dipping sauce.</p>
+      <h3 class="price">GH₵ 250</h3>
+      <button class="cart-btn">Add to Cart</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================= FISH ============================= -->
+<div class="dessert" id="fish-section"><h2>FISH</h2></div>
+<div class="product-wrapper" id="cat-fish">
+
+  <div class="product-details"
+       data-name="Grilled Tilapia" data-price="250"
+       data-image="img/grilled-tilapia.jpg"
+       data-description="Fresh tilapia grilled to perfection with banku and pepper."
+       data-category="fish">
+    <div class="product-image product-clickable">
+      <img src="img/grilled-tilapia.jpg" alt="Grilled Tilapia">
+    </div>
+    <div class="product-info">
+      <h2>Grilled Tilapia</h2>
+      <p class="subtitle">Fresh tilapia with banku and pepper.</p>
+      <h3 class="price">GH₵ 250</h3>
+      <button class="cart-btn">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="product-details"
+       data-name="Crispy Fish Salad" data-price="180"
+       data-image="img/crispy-fish-salad.jpg"
+       data-description="Fresh Thai-style crispy fish salad with herbs."
+       data-category="fish">
+    <div class="product-image product-clickable">
+      <img src="img/crispy-fish-salad.jpg" alt="Crispy Fish Salad">
+    </div>
+    <div class="product-info">
+      <h2>Crispy Fish Salad</h2>
+      <p class="subtitle">Fresh Thai-style fish salad with herbs.</p>
+      <h3 class="price">GH₵ 180</h3>
+      <button class="cart-btn">Add to Cart</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================= DRINKS ============================= -->
+<div class="dessert" id="drinks-section"><h2>DRINKS</h2></div>
+<div class="product-wrapper" id="cat-drinks">
+
+  <div class="product-details"
+       data-name="Chocolate Frappuccino" data-price="400"
+       data-image="img/chocolate-frappuccino.jpg"
+       data-description="Chocolate frappuccino with whipped cream and chocolate sauce."
+       data-category="drinks">
+    <div class="product-image product-clickable">
+      <img src="img/chocolate-frappuccino.jpg" alt="Chocolate Frappuccino">
+    </div>
+    <div class="product-info">
+      <h2>Chocolate Frappuccino</h2>
+      <p class="subtitle">Chocolate frappuccino with whipped cream.</p>
+      <h3 class="price">GH₵ 400</h3>
+      <button class="cart-btn">Add to Cart</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================= DESSERT (hidden until items added) ============================= -->
+<div class="dessert" id="dessert-section" style="display:none;"><h2>DESSERT</h2></div>
+<div class="product-wrapper" id="cat-dessert" style="display:none;"></div>
+
+<!-- ============================= DRINKS ============================= -->
+<div class="dessert" id="drinks-section" style="display:none;"><h2>DRINKS</h2></div>
+<div class="product-wrapper" id="cat-drinks" style="display:none;"></div>
+
+<!-- ============================= SNACKS ============================= -->
+<div class="dessert" id="snacks-section" style="display:none;"><h2>SNACKS</h2></div>
+<div class="product-wrapper" id="cat-snacks" style="display:none;"></div>
+
+<!-- ============================= RICE ============================= -->
+<div class="dessert" id="rice-section" style="display:none;"><h2>RICE</h2></div>
+<div class="product-wrapper" id="cat-rice" style="display:none;"></div>
+
+<!-- ============================= PROMOTIONS ============================= -->
+<div class="dessert" id="promotions-section" style="display:none;"><h2>PROMOTIONS</h2></div>
+<div class="product-wrapper" id="cat-promotions" style="display:none;"></div>
+
+<!-- Extra dynamic categories from admin -->
+<div id="extraCategoryZone"></div>
+
+<!-- No results -->
+<div id="noResults" style="display:none;text-align:center;padding:60px 20px;color:#888;">
+  <p style="font-size:1.1rem;">No items found for "<span id="noResultsQuery"></span>"</p>
+  <a href="#" id="clearSearch" style="color:#e74c3c;font-weight:700;">Show All</a>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  <h2>JABAL EATERY</h2>
+  <div class="fot"><ul>
+    <h2>Jabal</h2>
+    <li><a href="menu.html">Our Menu</a></li>
+    <li><a href="contact-us.html">Contact Us</a></li>
+    <li><a href="#">Email Us</a></li>
+    <li><a href="#">tel:0591622148</a></li>
+  </ul></div>
+  <div class="fot"><ul>
+    <h2>Legal</h2>
+    <li><a href="#">Terms and Conditions</a></li>
+    <li><a href="#">Privacy Policy</a></li>
+    <li><a href="#">Refund Policy</a></li>
+  </ul></div>
+  <div class="fot"><ul>
+    <h2>Socials</h2>
+    <li><a href="#">Instagram</a></li>
+    <li><a href="#">Tiktok</a></li>
+    <li><a href="#">X</a></li>
+    <li><a href="#">Youtube</a></li>
+  </ul></div>
+  <div class="last">
+    <h3>Copyright &copy; Jabal Cooperation&trade; 2026</h3>
+    <p>version 2.0</p>
+  </div>
+</div>
+
+<!-- ===== CHECKOUT MODAL ===== -->
+<div class="checkout-modal" id="checkoutModal">
+  <div class="checkout-content checkout-single-page">
+    <span class="close-checkout" id="closeCheckout">✖</span>
+    <h2 class="checkout-title">🛒 Secure Checkout</h2>
+
+    <div class="checkout-order-summary" id="orderSummary"></div>
+
+    <div class="coupon-section">
+      <input type="text" id="couponCode" placeholder="Coupon code">
+      <button type="button" id="applyCouponBtn" class="coupon-btn">Apply</button>
+      <span id="couponMessage" class="coupon-msg"></span>
+    </div>
+
+    <div class="checkout-totals">
+      <div class="checkout-row"><span>Subtotal</span><strong>GH₵ <span id="checkoutSubtotal">0.00</span></strong></div>
+      <div class="checkout-row"><span>Tax (1%)</span><strong>GH₵ <span id="taxAmount">0.00</span></strong></div>
+      <div class="checkout-row" id="deliveryRow"><span>Delivery Fee</span><strong>GH₵ <span id="deliveryFeeAmount">0.00</span></strong></div>
+      <div class="checkout-row" id="discountRow" style="display:none;color:#16a34a;">
+        <span>Coupon Discount</span><strong>-GH&#8203;₵ <span id="discountAmount">0.00</span></strong>
+      </div>
+      <div class="checkout-row" style="font-weight:800;font-size:1.05rem;border-top:2px solid #e74c3c;margin-top:8px;padding-top:10px;color:#c0392b;">
+        <span>TOTAL</span><strong>GH₵ <span id="checkoutTotal">0.00</span></strong>
+      </div>
+    </div>
+
+    <form id="checkoutForm">
+      <input type="text" id="checkoutName" placeholder="Full Name" required>
+      <input type="text" id="checkoutPhone" placeholder="Phone Number" maxlength="10" required>
+
+      <div style="margin:12px 0;">
+        <label style="font-weight:700;display:block;margin-bottom:8px;">Order Type</label>
+        <div class="payment-options-grid" style="grid-template-columns:1fr 1fr;">
+          <label class="payment-opt"><input type="radio" name="orderType" value="delivery" checked> 🚴 Delivery</label>
+          <label class="payment-opt"><input type="radio" name="orderType" value="pickup"> 🏪 Pickup</label>
+        </div>
+      </div>
+
+      <div class="location-section" id="locationSection">
+        <button type="button" id="useLocationBtn" class="location-btn">📍 Use My Location</button>
+        <input type="text" id="deliveryAddress" placeholder="Delivery Address" required>
+      </div>
+
+      <h3 style="margin:14px 0 8px;">Payment Method</h3>
+      <div class="payment-options-grid">
+        <label class="payment-opt"><input type="radio" name="payment" value="mobile" checked> 📱 Mobile Money</label>
+        <label class="payment-opt"><input type="radio" name="payment" value="cash"> 💵 Cash on Delivery</label>
+        <label class="payment-opt"><input type="radio" name="payment" value="mastercard"> 💳 Mastercard</label>
+        <label class="payment-opt"><input type="radio" name="payment" value="balance"> 💰 Wallet Balance</label>
+      </div>
+      <div id="paymentFields"></div>
+      <button type="submit" class="pay-now-btn">Pay Now</button>
+    </form>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+
+<!-- EmailJS SDK v3 -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+/* ================================================================
+   JABAL EATERY — EmailJS Auth Handler
+   Service  : service_rgour2a
+   Template : template_sa5jqji
+   Public Key: ExDGCnG3oUz1NCkSb
+
+   Your EmailJS template MUST have these variables:
+     {{to_email}}   — recipient email
+     {{to_name}}    — recipient name
+     {{otp}}        — the OTP / verification code
+     {{from_name}}  — sender label
+   ================================================================ */
+(function () {
+  emailjs.init({ publicKey: "ExDGCnG3oUz1NCkSb" });
+
+  const EJSVC  = "service_rgour2a";
+  const EJSTPL = "template_sa5jqji";
+
+  let signinOTP = "";
+  let signupCode = "";
+  let pendingSignup = null;
+
+  function sendEmail(toEmail, toName, otp, fromLabel) {
+    return emailjs.send(EJSVC, EJSTPL, {
+      to_email:  toEmail,
+      to_name:   toName  || "there",
+      otp:       String(otp),
+      from_name: fromLabel || "Jabal Eatery"
+    });
+  }
+
+  window.sendVerificationEmail = function(email, name) {
+    signupCode = String(Math.floor(100000 + Math.random() * 900000));
+    return sendEmail(email, name, signupCode, "Jabal Eatery – Email Verification");
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const sendBtn = document.getElementById("sendOtpSignin");
+    const emailInput = document.getElementById("signinEmail");
+    const otpBoxesWrap = document.getElementById("signinOtpBoxes");
+
+    if (sendBtn && emailInput) {
+      sendBtn.addEventListener("click", function () {
+        const email = emailInput.value.trim().toLowerCase();
+        if (!email || !email.includes("@")) {
+          alert("Please enter a valid email address.");
+          return;
+        }
+        const users = JSON.parse(localStorage.getItem("jabalUsers") || "[]");
+        const found = users.find(u => u.email && u.email.toLowerCase() === email);
+        if (!found) {
+          alert("No account found with that email.\nPlease sign up first.");
+          return;
+        }
+
+        signinOTP = String(Math.floor(100000 + Math.random() * 900000));
+        sendBtn.textContent = "Sending…";
+        sendBtn.disabled = true;
+
+        sendEmail(email, found.name, signinOTP, "Jabal Eatery – Sign In")
+          .then(function () {
+            if (otpBoxesWrap) {
+              otpBoxesWrap.style.display = "flex";
+              const first = otpBoxesWrap.querySelector(".otp-box");
+              if (first) first.focus();
+            }
+            sendBtn.textContent = "Resend OTP";
+            sendBtn.disabled = false;
+          })
+          .catch(function (err) {
+            console.error("EmailJS send-otp error:", err);
+            alert("Failed to send OTP.\nError: " + (err.text || JSON.stringify(err)));
+            sendBtn.textContent = "Send OTP";
+            sendBtn.disabled = false;
+          });
+      });
+    }
+
+    if (otpBoxesWrap) {
+      const boxes = otpBoxesWrap.querySelectorAll(".otp-box");
+      boxes.forEach(function (box, i) {
+        box.addEventListener("input", function (e) {
+          const v = e.target.value.replace(/\D/g, "").slice(-1);
+          e.target.value = v;
+          if (v && i < boxes.length - 1) boxes[i + 1].focus();
+        });
+        box.addEventListener("keydown", function (e) {
+          if (e.key === "Backspace" && !e.target.value && i > 0) boxes[i - 1].focus();
+        });
+      });
+      otpBoxesWrap.addEventListener("paste", function (e) {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+        boxes.forEach(function (b, idx) { b.value = text[idx] || ""; });
+      });
+    }
+
+    const signinForm = document.getElementById("signinForm");
+    if (signinForm) {
+      signinForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!signinOTP) { alert("Please click Send OTP first."); return; }
+        let entered = "";
+        signinForm.querySelectorAll(".otp-box").forEach(function (b) { entered += b.value; });
+        if (entered.length !== 6) { alert("Please enter the complete 6-digit OTP."); return; }
+        if (entered !== signinOTP) { alert("❌ Incorrect OTP. Please try again."); return; }
+
+        const emailVal = document.getElementById("signinEmail");
+        const email = emailVal ? emailVal.value.trim().toLowerCase() : "";
+        const users = JSON.parse(localStorage.getItem("jabalUsers") || "[]");
+        const user = users.find(function (u) { return u.email && u.email.toLowerCase() === email; });
+        if (user) {
+          if (user.isAdmin) localStorage.setItem("jabalAdmin", JSON.stringify({ isAdmin: true, email: user.email }));
+          localStorage.setItem("jabalUser", JSON.stringify(user));
+          signinOTP = "";
+          alert("✅ Welcome back, " + user.name + "!");
+          window.location.reload();
+        } else {
+          alert("OTP verified but no account found for " + email + ".\nPlease sign up first.");
+        }
+      });
+    }
+  });
+
+  var verifyModal = document.createElement("div");
+  verifyModal.id = "emailVerifyModal";
+  verifyModal.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;align-items:center;justify-content:center;";
+  verifyModal.innerHTML = [
+    '<div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:380px;width:92%;box-shadow:0 12px 48px rgba(0,0,0,.25);text-align:center;">',
+    '<div style="font-size:2.6rem;margin-bottom:8px;">📧</div>',
+    '<h3 style="margin:0 0 6px;font-size:1.2rem;font-weight:800;color:#111;">Check your email</h3>',
+    '<p style="color:#6b7280;font-size:0.85rem;margin:0 0 20px;line-height:1.5;" id="verifyEmailHint">Enter the 6-digit code we just sent.</p>',
+    '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:18px;" id="verifyOtpBoxes">',
+    [0,1,2,3,4,5].map(function(i){ return '<input type="text" maxlength="1" inputmode="numeric" style="width:44px;height:52px;border:2px solid #e5e7eb;border-radius:10px;text-align:center;font-size:1.3rem;font-weight:700;font-family:inherit;outline:none;" class="verify-otp-box">'; }).join(""),
+    '</div>',
+    '<button id="verifyEmailBtn" style="width:100%;padding:13px;background:#c0392b;color:#fff;border:none;border-radius:12px;font-weight:800;font-size:0.95rem;cursor:pointer;font-family:inherit;margin-bottom:10px;">✅ Verify &amp; Create Account</button>',
+    '<button id="resendVerifyBtn" style="width:100%;padding:10px;background:transparent;border:1.5px solid #e5e7eb;border-radius:10px;color:#6b7280;cursor:pointer;font-family:inherit;font-size:0.84rem;margin-bottom:6px;">Resend Code</button>',
+    '<button id="cancelVerifyBtn" style="width:100%;padding:7px;background:transparent;border:none;color:#9ca3af;cursor:pointer;font-family:inherit;font-size:0.8rem;">Cancel</button>',
+    '</div>'
+  ].join("");
+  document.body.appendChild(verifyModal);
+
+  var vboxes = verifyModal.querySelectorAll(".verify-otp-box");
+  vboxes.forEach(function (box, i) {
+    box.addEventListener("focus", function () { box.style.borderColor = "#c0392b"; });
+    box.addEventListener("blur", function ()  { box.style.borderColor = "#e5e7eb"; });
+    box.addEventListener("input", function (e) { if (e.target.value && i < vboxes.length - 1) vboxes[i + 1].focus(); });
+    box.addEventListener("keydown", function (e) { if (e.key === "Backspace" && !e.target.value && i > 0) vboxes[i - 1].focus(); });
+  });
+
+  document.addEventListener("jabalSignupReady", function (e) {
+    pendingSignup = e.detail;
+    document.getElementById("verifyEmailHint").textContent =
+      "We sent a 6-digit code to " + e.detail.email + ". Check inbox & spam.";
+    verifyModal.style.display = "flex";
+    vboxes.forEach(function (b) { b.value = ""; });
+    vboxes[0].focus();
+  });
+
+  document.getElementById("verifyEmailBtn").addEventListener("click", function () {
+    var code = "";
+    vboxes.forEach(function (b) { code += b.value; });
+    if (code.length !== 6) { alert("Enter the complete 6-digit code."); return; }
+    if (code !== signupCode) { alert("❌ Incorrect code. Please try again."); return; }
+    var payload = window.pendingJabalSignup || pendingSignup;
+    if (payload && window.jabalCompleteSignup) window.jabalCompleteSignup(payload);
+    verifyModal.style.display = "none";
+    pendingSignup = null;
+    window.pendingJabalSignup = null;
+    signupCode = "";
+  });
+
+  document.getElementById("resendVerifyBtn").addEventListener("click", function () {
+    if (!pendingSignup) return;
+    var btn = document.getElementById("resendVerifyBtn");
+    btn.textContent = "Sending…"; btn.disabled = true;
+    window.sendVerificationEmail(pendingSignup.email, pendingSignup.name)
+      .then(function () { alert("Code resent to " + pendingSignup.email); btn.textContent = "Resend Code"; btn.disabled = false; })
+      .catch(function (err) { alert("Failed to resend.\nError: " + (err.text || JSON.stringify(err))); btn.textContent = "Resend Code"; btn.disabled = false; });
+  });
+
+  document.getElementById("cancelVerifyBtn").addEventListener("click", function () {
+    verifyModal.style.display = "none";
+    pendingSignup = null;
+    signupCode = "";
+  });
+
+})();
+</script>
+
+<script src="app-main.js"></script>
+
+<script>
+/* ============ Graceful image fallback ============
+   Shows a clean placeholder instead of a broken-image icon for any
+   product photo that fails to load (e.g. until real photos are added
+   to an img/ folder). */
+document.addEventListener("DOMContentLoaded", function () {
+  var placeholder =
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200">' +
+      '<rect width="100%" height="100%" fill="#f0f0f0"/>' +
+      '<text x="50%" y="50%" font-family="sans-serif" font-size="16" fill="#aaa" text-anchor="middle" dominant-baseline="middle">🍽️ Photo coming soon</text>' +
+      "</svg>"
+    );
+  document.querySelectorAll(".product-image img").forEach(function (img) {
+    img.addEventListener("error", function () {
+      if (img.src === placeholder) return; // avoid infinite loop
+      img.src = placeholder;
+    });
+  });
+});
+</script>
+
+<script>
+/* ============ Admin Products & Price Overrides (menu page) ============ */
+document.addEventListener("DOMContentLoaded", function () {
+  var priceOverrides = JSON.parse(localStorage.getItem("jabalProductPrices") || "{}");
+  var builtinMap = { "b1": "Fried Crisp Chicken", "b2": "Crispy Fish Salad", "b3": "Grilled Tilapia" };
+  Object.keys(priceOverrides).forEach(function (id) {
+    if (builtinMap[id]) {
+      var newPrice = priceOverrides[id];
+      document.querySelectorAll(".product-details").forEach(function (card) {
+        var nameEl = card.querySelector("h2");
+        if (nameEl && nameEl.textContent.trim() === builtinMap[id]) {
+          var priceEl = card.querySelector(".price");
+          if (priceEl) priceEl.textContent = "GH₵ " + newPrice;
+          card.dataset.price = newPrice;
+        }
+      });
+    }
+  });
+
+  // Inject admin-added items into their matching category section
+  var adminItems = JSON.parse(localStorage.getItem("jabalAdminMenuItems") || "[]");
+  adminItems.forEach(function (item) {
+    var price = priceOverrides[item.id] !== undefined ? priceOverrides[item.id] : item.price;
+    var category = (item.category || "other").toLowerCase();
+    var wrapper = document.getElementById("cat-" + category);
+    var section = document.getElementById(category + "-section");
+    if (!wrapper) {
+      // Unknown category — create a new section dynamically
+      var zone = document.getElementById("extraCategoryZone");
+      section = document.createElement("div");
+      section.className = "dessert";
+      section.id = category + "-section";
+      section.innerHTML = "<h2>" + (item.category || "Other") + "</h2>";
+      wrapper = document.createElement("div");
+      wrapper.className = "product-wrapper";
+      wrapper.id = "cat-" + category;
+      zone.appendChild(section);
+      zone.appendChild(wrapper);
+    }
+    if (section) section.style.display = "";
+    wrapper.style.display = "";
+    var card = document.createElement("div");
+    card.className = "product-details product-clickable";
+    card.dataset.name = item.name;
+    card.dataset.price = price;
+    card.dataset.image = item.image || "img/beef-kebab-lavash-onion-greens-bulgur_141793-16654.jpg";
+    card.dataset.description = item.subtitle || "";
+    card.dataset.category = category;
+    var PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="100%" height="100%" fill="#f0f0f0"/><text x="50%" y="50%" font-family="sans-serif" font-size="16" fill="#aaa" text-anchor="middle" dominant-baseline="middle">🍽️ Photo coming soon</text></svg>');
+    card.innerHTML = '<div class="product-image product-clickable"><img src="' + (item.image || PLACEHOLDER_IMG) + '" alt="' + item.name + '" onerror="this.onerror=null;this.src=\'' + PLACEHOLDER_IMG + '\'"></div><div class="product-info"><h2>' + item.name + '</h2><p class="subtitle">' + (item.subtitle || "") + '</p><h3 class="price">GH₵ ' + price + '</h3><button class="cart-btn">Add to Cart</button></div>';
+    wrapper.appendChild(card);
+  });
+});
+</script>
+
+</body>
+</html>

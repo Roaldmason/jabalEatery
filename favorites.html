@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Favorites - Jabal Eatery</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="liquid.css">
+  <script src="shared.js"></script>
+  <style>
+    .favorites-page { max-width: 900px; margin: 40px auto; padding: 0 20px 24px; }
+    .favorites-page h1 { margin-bottom: 24px; }
+    .favorites-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; }
+    .fav-card { background: #fff; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 2px 12px rgba(0,0,0,.08); position: relative; transition: transform .18s, box-shadow .18s; cursor: pointer; }
+    .fav-card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,0,0,.13); }
+    body.dark .fav-card { background: #2a2a2a; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+    .fav-card .img-wrap { width: 100%; height: 130px; overflow: hidden; position: relative; }
+    .fav-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* Floating remove button — top-right corner of image */
+    .fav-remove-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 30px; height: 30px;
+      background: rgba(220, 38, 38, 0.9);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,.25);
+      transition: background .15s, transform .15s;
+      z-index: 2;
+    }
+    .fav-remove-btn:hover { background: #b91c1c; transform: scale(1.12); }
+    .fav-card .info { padding: 12px 14px 14px; }
+    .fav-card h3 { margin: 0 0 5px; font-size: 0.95rem; font-weight: 700; }
+    .fav-card .price { font-weight: 800; color: #e74c3c; font-size: 1rem; }
+    .fav-add-cart-btn {
+      margin-top: 10px; width: 100%; padding: 7px;
+      background: #e74c3c; color: #fff; border: none;
+      border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 700;
+      font-family: inherit; transition: background .15s;
+    }
+    .fav-add-cart-btn:hover { background: #c0392b; }
+    .empty-favs { text-align: center; padding: 60px 20px; color: #888; }
+    .empty-favs a { color: #e74c3c; font-weight: 700; }
+    .auth-required { text-align: center; padding: 60px 20px; }
+    .auth-required a { color: #e74c3c; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <div class="header-left">
+      <h2 id="logo"><a href="home.html">JABAL EATERY 🍴</a></h2>
+    </div>
+    <button class="hamburger-btn" id="hamburgerBtn">☰</button>
+    <nav class="navigate" id="mainNav">
+      <a href="home.html">Home</a>
+      <a href="menu.html">Our Menu</a>
+      <a href="update-profile.html">Profile</a>
+      <div class="user-balance user-balance-black" id="userBalance" style="display:none;">💳 GH₵ <span id="balanceAmount">0.00</span></div>
+      <button id="darkToggle">🌙</button>
+    </nav>
+  </header>
+
+  <div class="favorites-page">
+    <h1>❤️ My Favorites</h1>
+    <div id="favoritesContent">
+      <div id="favoritesGrid" class="favorites-grid"></div>
+      <div id="emptyFavs" class="empty-favs" style="display:none;">
+        <p>No favorites yet. Browse our menu and heart items to add them here!</p>
+        <a href="menu.html" style="color:#e74c3c;">View Menu</a>
+      </div>
+    </div>
+    <div id="authRequired" style="display:none;" class="auth-required">
+      <p>Please <a href="home.html">sign in</a> to view your favorites.</p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const user = JSON.parse(localStorage.getItem("jabalUser") || "null");
+
+      function getFavs() { return JSON.parse(localStorage.getItem("jabalFavorites_" + (user?.id || "guest")) || "[]"); }
+      function setFavs(arr) { localStorage.setItem("jabalFavorites_" + (user?.id || "guest"), JSON.stringify(arr)); }
+
+      if (!user) {
+        document.getElementById("favoritesContent").style.display = "none";
+        document.getElementById("authRequired").style.display = "block";
+        return;
+      }
+
+      function getAllProducts() {
+        const adminItems = JSON.parse(localStorage.getItem("jabalAdminMenuItems") || "[]");
+        const priceOverrides = JSON.parse(localStorage.getItem("jabalProductPrices") || "{}");
+        const base = {
+          "Fried Crisp Chicken":   { name: "Fried Crisp Chicken",   price: priceOverrides["b1"] ?? 300, image: "img/crispy-tubtim-fish-salad-thai-food-herb.jpg", category: "seafood" },
+          "Crispy Fish Salad":     { name: "Crispy Fish Salad",     price: priceOverrides["b2"] ?? 180, image: "img/crispy-tubtim-fish-salad-thai-food-herb.jpg", category: "fish" },
+          "Grilled Tilapia":       { name: "Grilled Tilapia",       price: priceOverrides["b3"] ?? 250, image: "img/chocolate-frappuccino-table.jpg", category: "fish" },
+          "Chocolate Frappuccino": { name: "Chocolate Frappuccino", price: 400, image: "img/chocolate-frappuccino-table.jpg", category: "dessert" },
+          "Crispy Chicken Strips": { name: "Crispy Chicken Strips", price: 250, image: "img/beef-kebab-lavash-onion-greens-bulgur_141793-16654.jpg", category: "chicken" }
+        };
+        adminItems.forEach(function (item) {
+          base[item.name] = { name: item.name, price: priceOverrides[item.id] ?? item.price, image: item.image, category: item.category, subtitle: item.subtitle };
+        });
+        return base;
+      }
+
+      function render() {
+        const grid = document.getElementById("favoritesGrid");
+        const empty = document.getElementById("emptyFavs");
+        const PRODUCTS = getAllProducts();
+        const favs = [...new Set(getFavs())];
+        if (favs.length === 0) {
+          grid.innerHTML = "";
+          empty.style.display = "block";
+          return;
+        }
+        empty.style.display = "none";
+        grid.innerHTML = favs.map(function (itemId) {
+          const p = PRODUCTS[itemId] || { name: itemId, price: 0, image: "img/chocolate-frappuccino-table.jpg" };
+          return '<div class="fav-card" data-id="' + itemId + '">'
+            + '<div class="img-wrap">'
+            +   '<img src="' + p.image + '" alt="' + p.name + '" onerror="this.src=\'img/chocolate-frappuccino-table.jpg\'">'
+            +   '<button class="fav-remove-btn" data-remove="' + itemId + '" title="Remove from favorites">✕</button>'
+            + '</div>'
+            + '<div class="info">'
+            +   '<h3>' + p.name + '</h3>'
+            +   '<div class="price">GH₵ ' + p.price + '</div>'
+            +   '<button class="fav-add-cart-btn" data-cart-item=\'' + JSON.stringify({name:p.name,price:p.price,image:p.image||"",description:p.subtitle||""}) + '\'>🛒 Add to Cart</button>'
+            + '</div>'
+            + '</div>';
+        }).join("");
+
+        // Remove button
+        grid.querySelectorAll(".fav-remove-btn").forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation(); // don't trigger card click
+            const id = btn.dataset.remove;
+            setFavs(getFavs().filter(function (x) { return x !== id; }));
+            render();
+          });
+        });
+
+        // Add to cart button
+        grid.querySelectorAll(".fav-add-cart-btn").forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            try {
+              const item = JSON.parse(btn.dataset.cartItem);
+              let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+              const existing = cart.find(function (c) { return c.name === item.name; });
+              if (existing) existing.quantity++;
+              else cart.push({ name: item.name, price: item.price, image: item.image, description: item.description, quantity: 1 });
+              localStorage.setItem("cart", JSON.stringify(cart));
+              window.dispatchEvent(new Event("jabalCartUpdated"));
+              btn.textContent = "✅ Added!";
+              setTimeout(function () { btn.textContent = "🛒 Add to Cart"; }, 1500);
+            } catch(err) {}
+          });
+        });
+
+        // Card click → product detail
+        grid.querySelectorAll(".fav-card").forEach(function (card) {
+          card.addEventListener("click", function () {
+            const id = card.getAttribute("data-id");
+            const p = PRODUCTS[id] || { name: id, price: 0, image: "", category: "" };
+            window.location.href = "product-detail.html?name=" + encodeURIComponent(p.name) + "&price=" + p.price + "&image=" + encodeURIComponent(p.image || "") + "&desc=" + encodeURIComponent(p.subtitle || "");
+          });
+        });
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>

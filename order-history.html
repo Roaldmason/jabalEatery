@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order History — Jabal Eatery</title>
+  <link rel="stylesheet" href="order-history.css">
+  <script src="shared.js"></script>
+  <style>
+    .mark-delivered-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border: 1.5px solid #16a34a; border-radius: 10px;
+      background: #f0fdf4; color: #16a34a; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all .2s; margin-top: 10px;
+    }
+    .mark-delivered-btn:hover { background: #16a34a; color: #fff; }
+    body.dark .mark-delivered-btn { background: #1a2a1e; border-color: #166534; }
+    body.dark .mark-delivered-btn:hover { background: #16a34a; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2 id="logo"><a href="home.html">JABALEATERY🍴</a></h2>
+    <nav class="navigate">
+      <div id="userBalance" class="user-balance" style="display:none" title="Your balance">💳 GH₵ <span id="balanceAmount">0.00</span></div>
+      <a href="home.html">Home</a>
+      <a href="menu.html">Our Menu</a>
+      <button id="darkToggle">🌙</button>
+    </nav>
+  </header>
+
+  <div class="order-history-page">
+    <h1>📦 Order History</h1>
+    <div id="orderHistoryContent"></div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const CASH_ON_DELIVERY = "cash";
+      const CANCELLED_HIDE_MS = 30 * 60 * 1000;
+
+      function render() {
+        const user = JSON.parse(localStorage.getItem("jabalUser") || "null");
+        let orders = JSON.parse(localStorage.getItem("jabalOrders") || "[]");
+        const container = document.getElementById("orderHistoryContent");
+
+        if (!user) {
+          container.innerHTML = '<div class="auth-required"><p>Please <a href="home.html">sign in</a> to view your orders.</p></div>';
+          return;
+        }
+
+        const now = Date.now();
+        const userOrders = orders
+          .filter(o => o.userId === user.id)
+          .filter(o => {
+            if (o.status !== "cancelled") return true;
+            const cancelledAt = o.cancelledAt || new Date(o.date).getTime();
+            return (now - cancelledAt) <= CANCELLED_HIDE_MS;
+          })
+          .reverse();
+
+        if (userOrders.length === 0) {
+          container.innerHTML = '<div class="no-orders"><p>You have not placed any orders yet.</p><p><a href="menu.html">Browse our menu</a></p></div>';
+          return;
+        }
+
+        // Live status simulation
+        const getStatus = (order) => {
+          if (order.status === "cancelled") return "cancelled";
+          if (order.status === "delivered") return "delivered";
+          const hrs = (Date.now() - new Date(order.date).getTime()) / 3600000;
+          if (hrs < 0.3) return "ordered";
+          if (hrs < 1.5) return "movement";
+          return "delivered";
+        };
+
+        const canCancel = (order) => {
+          if (order.status === "cancelled") return false;
+          if ((order.paymentMethod || "").toLowerCase() === CASH_ON_DELIVERY) return false;
+          const hrs = (Date.now() - new Date(order.date).getTime()) / 3600000;
+          return hrs < 1;
+        };
+
+        // Can mark as delivered: order is in progress (not already delivered/cancelled)
+        // and has been going on long enough
+        const canMarkDelivered = (order) => {
+          if (order.status === "cancelled" || order.status === "delivered") return false;
+          return true;
+        };
+
+        container.innerHTML = userOrders.map(order => {
+          const itemsHtml = (order.items || []).map(item => `
+            <div class="order-item-row">
+              <img src="${item.image || 'img/chocolate-frappuccino-table.jpg'}" alt="${item.name}" class="order-item-img" onerror="this.src='img/chocolate-frappuccino-table.jpg'">
+              <div class="order-item-info">
+                <div class="order-item-name">${item.name}</div>
+                <div class="order-item-qty">Qty: ${item.quantity}</div>
+              </div>
+              <div class="order-item-price">GH₵ ${((item.price || 0) * (item.quantity || 1)).toFixed(2)}</div>
+            </div>
+          `).join("");
+
+          const date = new Date(order.date).toLocaleDateString();
+          const status = order.status === "cancelled" ? "cancelled" : getStatus(order);
+          const stepClass = (s) => status === "cancelled" ? "" : (s === status ? "active" : (["ordered","movement","delivered"].indexOf(s) < ["ordered","movement","delivered"].indexOf(status) ? "done" : ""));
+          const showCancel = order.status !== "cancelled" && canCancel(order);
+          const showMarkDelivered = canMarkDelivered(order) && status !== "delivered";
+          const refundMsg = order.refundAmount ? `<div class="refund-msg">Refund: GH₵ ${order.refundAmount.toFixed(2)} (90%) processed.</div>` : "";
+          const reviewKey = "jabalReview_" + (user.id || "guest") + "_" + order.orderId;
+          const existingReview = JSON.parse(localStorage.getItem(reviewKey) || "null");
+          const reviewHtml = existingReview ? `
+            <div class="review-block">
+              <div class="review-stars">
+                ${[1,2,3,4,5].map(i => `<span class="star-btn ${i <= existingReview.stars ? "active" : ""}">★</span>`).join("")}
+              </div>
+            </div>
+          ` : `
+            <div class="review-block" data-review-order="${order.orderId}">
+              <div class="review-stars">
+                ${[1,2,3,4,5].map(i => `<button type="button" class="star-btn" data-star="${i}">★</button>`).join("")}
+              </div>
+              <input class="review-text" rows="2" placeholder="Tell us about your delivery...">
+              <button type="button" class="review-save-btn">Save review</button>
+            </div>
+          `;
+          const liveBadge = status !== "cancelled" && status !== "delivered" ? '<div class="live-tracking-badge">● Live</div>' : "";
+          const deliveredStatus = status === "delivered" ? reviewHtml : "";
+
+          return `
+            <div class="order-card" data-order-id="${order.orderId}">
+              <div class="order-header">
+                <span class="order-id">${order.orderId}</span>
+                <span class="order-date">${date}</span>
+              </div>
+              <div class="delivery-track">
+                <div class="delivery-step ${stepClass("ordered")}"><div class="delivery-dot">1</div><span>Ordered</span>${stepClass("ordered") === "active" ? liveBadge : ""}</div>
+                <div class="delivery-step ${stepClass("movement")}"><div class="delivery-dot">2</div><span>Movement</span>${stepClass("movement") === "active" ? liveBadge : ""}</div>
+                <div class="delivery-step ${stepClass("delivered")}"><div class="delivery-dot">3</div><span>Delivered</span></div>
+              </div>
+              <div class="order-items">${itemsHtml}</div>
+              <div class="order-total">Total: GH₵ ${(order.total || 0).toFixed(2)}</div>
+              <button class="receipt-btn" data-receipt-id="${order.orderId}" title="Download receipt">⬇</button>
+              ${showCancel ? `<button class="cancel-order-btn" data-cancel-id="${order.orderId}">Cancel Order</button>` : ""}
+              ${showMarkDelivered ? `<button class="mark-delivered-btn" data-deliver-id="${order.orderId}">✓ I received my order — Mark as Delivered</button>` : ""}
+              ${order.status === "cancelled" ? `<p style="color:red;padding:10px;">Cancelled</p>${refundMsg}` : ""}
+              ${deliveredStatus}
+            </div>
+          `;
+        }).join("");
+
+        // Mark as Delivered
+        container.querySelectorAll(".mark-delivered-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const orderId = btn.dataset.deliverId;
+            if (!confirm("Confirm that you have received your order?")) return;
+            const ords = JSON.parse(localStorage.getItem("jabalOrders") || "[]");
+            const idx = ords.findIndex(o => o.orderId === orderId);
+            if (idx >= 0) {
+              ords[idx].status = "delivered";
+              ords[idx].deliveredAt = new Date().toISOString();
+              localStorage.setItem("jabalOrders", JSON.stringify(ords));
+              render();
+            }
+          });
+        });
+
+        // Cancel order
+        container.querySelectorAll(".cancel-order-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const orderId = btn.dataset.cancelId;
+            const ords = JSON.parse(localStorage.getItem("jabalOrders") || "[]");
+            const idx = ords.findIndex(o => o.orderId === orderId);
+            if (idx >= 0) {
+              const o = ords[idx];
+              if (canCancel(o)) {
+                ords[idx].status = "cancelled";
+                ords[idx].cancelledAt = Date.now();
+                ords[idx].refundAmount = (o.total || 0) * 0.9;
+                localStorage.setItem("jabalOrders", JSON.stringify(ords));
+                alert("Order cancelled. 90% refund will be processed shortly.");
+                render();
+              }
+            }
+          });
+        });
+
+        // Receipt download
+        container.querySelectorAll(".receipt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const orderId = btn.dataset.receiptId;
+            const ords = JSON.parse(localStorage.getItem("jabalOrders") || "[]");
+            const order = ords.find(o => o.orderId === orderId);
+            if (!order) return;
+            const lines = ["JABAL EATERY — RECEIPT", "Order ID: " + order.orderId, "Date: " + new Date(order.date).toLocaleString(), "Payment: " + (order.paymentMethod || ""), "", "Items:"];
+            (order.items || []).forEach(it => lines.push(`  - ${it.name} x${it.quantity} @ GH₵ ${Number(it.price || 0).toFixed(2)}`));
+            lines.push("", "Total: GH₵ " + Number(order.total || 0).toFixed(2));
+            const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = order.orderId + "_receipt.txt";
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          });
+        });
+
+        // Reviews
+        container.querySelectorAll(".review-block").forEach(block => {
+          const orderId = block.getAttribute("data-review-order");
+          if (!orderId) return;
+          const starsBtns = block.querySelectorAll(".star-btn");
+          let selected = 0;
+          starsBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+              selected = Number(btn.dataset.star);
+              starsBtns.forEach(b => b.classList.toggle("active", Number(b.dataset.star) <= selected));
+            });
+          });
+          const saveBtn = block.querySelector(".review-save-btn");
+          const textArea = block.querySelector(".review-text");
+          if (saveBtn && textArea) {
+            saveBtn.addEventListener("click", () => {
+              if (!selected) { alert("Please select a star rating."); return; }
+              const key = "jabalReview_" + (user.id || "guest") + "_" + orderId;
+              localStorage.setItem(key, JSON.stringify({
+                rating: selected,
+                stars: selected,          // keep for backward compat
+                comment: textArea.value.trim(),
+                text: textArea.value.trim(), // keep for backward compat
+                date: new Date().toISOString()
+              }));
+              alert("⭐ Thank you for your review!");
+              render();
+            });
+          }
+        });
+      }
+
+      render();
+      setInterval(render, 30000);
+    });
+  </script>
+</body>
+</html>

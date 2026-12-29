@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - Jabal Eatery</title>
+  <link rel="icon" type="image/png" href="images/jabal-logo.png">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="contact.css">
+  <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="main-header">
+    <h2 id="logo"><a href="home.html">JABAL/EATERY🍴</a></h2>
+    <nav class="navigate">
+      <a href="home.html">Home</a>
+      <a href="menu.html">Our Menu</a>
+      <a href="order-history.html">My Orders</a>
+      <button id="darkToggle">🌙</button>
+    </nav>
+  </header>
+
+  <div class="contact-page">
+    <h1>Contact Us</h1>
+    <p class="subtitle">We'd love to hear from you. Get in touch with our team.</p>
+
+    <div class="contact-card">
+      <h2>About Jabal Eatery</h2>
+      <p class="company-about">
+        Jabal Eatery is a locally-owned food delivery service committed to bringing you delicious,
+        fresh meals right to your doorstep. Founded in Accra, we pride ourselves on quality ingredients,
+        quick delivery, and exceptional customer service. Whether you're craving local favorites or
+        international cuisine, we're here to satisfy your appetite 24/7.affordable premiun dessert, snacks , drinks and food are available over here
+        <STRONG>Your Taste, Is Our Priority</STRONG>
+      </p>
+    </div>
+
+    <div class="contact-card">
+      <h2>Get In Touch :</h2>
+      <div class="contact-info">
+        <div class="contact-item">
+          <span class="icon"><i class="fas fa-envelope"></i></span>
+          <div>
+            <strong>Email</strong>
+            <p>support@jabaleatery.com</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="icon"><i class="fas fa-phone" id="phone"></i></span>
+          <div>
+            <strong>Phone</strong>
+            <p>+233 59 162 2148</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="icon"><i class="fas fa-map-marker-alt" id="location"></i></span>
+          <div>
+            <strong>Address</strong>
+            <p>East Legon,Accra, Ghana</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="icon"><i class="fab fa-whatsapp" id="whatsapp"></i></span>
+          <div>
+            <strong>WhatsApp</strong>
+            <p>+233 55 485 4447</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-card">
+      <h2>Support Hours <i class="fas fa-clock"></i></h2>
+      <p>Monday – Sunday: 8:00 AM – 9:00 PM (GMT)</p>
+    </div>
+  </div>
+
+  <footer>
+        <div class="footer">
+            <h2>JABAL EATERY</h2>
+            <div class="fot">
+                <ul>
+                    <h2>Jabal</h2>
+                    <li><a href="menu.html">Our Menu</a></li>
+                    <li><a href="admin.html">Admin</a></li>
+                    <li><a href="contact-us.html">Contact Us</a></li>
+                    <li><a href="#">Whatsapp</a></li>
+                    <li><a href="#">0591622148</a></li>
+                </ul>
+            </div>
+            <div class="fot">
+                <ul>
+                    <h2>Legal</h2>
+                    <li><a href="#">Terms and Conditions</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Refund Policy</a></li>
+                </ul>
+            </div>
+            <div class="fot">
+                <ul>
+                    <h2>Socials</h2>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">Tiktok</a></li>
+                    <li><a href="#">X</a></li>
+                    <li><a href="#">Youtube</a></li>
+                    <li><a href="#">Linkedin</a></li>
+                </ul>
+            </div>
+            <div class="last">
+                <h3>Copyright &copy; Jabal Cooperation<sup>&trade;</sup> 2026</h3>
+                <p>version 2.0</p>
+            </div>
+        </div>
+    </footer>
+    <script>
+      /* Shared utilities - Dark mode, cart count sync */
+(function() {
+  function initDarkMode() {
+    const darkToggle = document.getElementById("darkToggle");
+    const body = document.body;
+    if (!darkToggle) return;
+    if (localStorage.getItem("darkMode") === "enabled") {
+      body.classList.add("dark");
+      darkToggle.textContent = "☀️";
+    } else {
+      darkToggle.textContent = "🌙";
+    }
+    darkToggle.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      body.classList.toggle("dark");
+      const isDark = body.classList.contains("dark");
+      localStorage.setItem("darkMode", isDark ? "enabled" : "disabled");
+      darkToggle.textContent = isDark ? "☀️" : "🌙";
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    initDarkMode();
+    syncCartCount();
+    initGlobalWalletBadge();
+    window.addEventListener("jabalCartUpdated", syncCartCount);
+    // Remove the loading overlay immediately so UI becomes interactive.
+    try {
+      document.body.classList.remove("page-loading");
+    } catch (e) {
+      console.warn('Could not remove page-loading class', e);
+    }
+
+    // Ensure loader is removed even if an error occurs later
+    window.addEventListener('error', () => document.body.classList.remove('page-loading'));
+  });
+})();
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+in the Admin Dashboard my features are not working fix it for me and also let,in the  sign up and signin page it is not function let it function and remove any js that is not letting it function , use the emailjs details connected for users be able to receive email on their email for verification and in the signup page fix the error not allow user to sign in when they have entered all details , in the payment method let user confirm payment in the paystack page before verifying their    order or deposit . in the admin dashboard allow options to change into darkmode  like the user interface , allow admin to perform all the function in the dashboard.
+allow admin to see reiew in admin dashboard allow admin to receive details when they place an order.  with the sigin sign up layout add a little bit of styling to my form for correct alignment , nice design , email notification functionality and sign up authentication , use correct email from emailjs and remove mock email verification.
+
+the emailJs is not functioning fix it with my public address, to send notification and allow users to receive email through emailjs, if there is any requirement from me tell me , and the favorite items design the remove bottom . let the items the admin add go straight to the menu and its category and not home menu. let the real time rating work. the amount in the checkout page do not corelate  they are different let it correlate, for functionality .Let the item added from the admin dashboard reflect in the menu section and under the various catergories.
+
+
+in the admin dashboard allow admin to add prices in decimals .I'm not able to add items to menu in admin dashboard, fix it .the otp verification is not working remove any conflicting code for correctness. do not show review on product in user interface .let the time for calculating dates be in GMT  real time .allow admin to see the real rating of users and time sent. show date user joined the website . the price in the menu is different from the checkout page let it be the same with the correct total . remove the km section in the checkout section , also let the checkout flow of the home and menu be same let it be same as the home checkout page .allow added items from admin dashboard be able to be added to cart . let all meals added by admin reflect only in the menu page . align the product bar which every product to items let it look more style without the emoji.
+
+ transaction history
+
+template_mcvnz2d
+service_rgour2a
+ExDGCnG3oUz1NCkSb

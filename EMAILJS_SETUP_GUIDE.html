@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EmailJS Setup Guide — Jabal Eatery</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6fa; color: #222; line-height: 1.6; }
+  .hero { background: linear-gradient(135deg, #c0392b, #8e0000); color: #fff; padding: 48px 5%; text-align: center; }
+  .hero h1 { font-size: 2.2rem; margin-bottom: 10px; }
+  .hero p  { font-size: 1.05rem; opacity: .85; }
+  .container { max-width: 860px; margin: 0 auto; padding: 40px 5% 60px; }
+  .alert { background: #fff3cd; border-left: 5px solid #f0ad4e; border-radius: 8px; padding: 16px 20px; margin-bottom: 32px; }
+  .alert strong { color: #856404; }
+  .step { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,.07); padding: 28px 32px; margin-bottom: 24px; position: relative; }
+  .step-num { position: absolute; top: -14px; left: 28px; background: #c0392b; color: #fff; font-weight: 800; font-size: .85rem; padding: 4px 14px; border-radius: 20px; letter-spacing: .5px; }
+  .step h2 { font-size: 1.2rem; margin-bottom: 12px; margin-top: 4px; }
+  .step p, .step li { font-size: .96rem; color: #444; margin-bottom: 8px; }
+  .step ul, .step ol { margin-left: 22px; }
+  .step li { margin-bottom: 6px; }
+  .code { background: #1e1e2e; color: #cdd6f4; font-family: 'Consolas', monospace; font-size: .88rem; border-radius: 10px; padding: 18px 20px; margin: 14px 0; overflow-x: auto; white-space: pre; }
+  .highlight { background: #fff0f0; color: #c0392b; font-weight: 700; padding: 1px 6px; border-radius: 4px; font-family: monospace; }
+  .badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: .78rem; font-weight: 700; margin-right: 6px; }
+  .badge.red { background: #fce8e8; color: #c0392b; }
+  .badge.green { background: #e8f5e9; color: #2e7d32; }
+  .badge.blue { background: #e3f2fd; color: #1565c0; }
+  .img-box { background: #f8f8f8; border: 2px dashed #ddd; border-radius: 10px; padding: 20px; text-align: center; color: #888; font-size: .88rem; margin: 14px 0; }
+  .summary { background: linear-gradient(135deg, #1a1a2e, #16213e); color: #fff; border-radius: 16px; padding: 28px 32px; margin-top: 32px; }
+  .summary h2 { color: #e74c3c; margin-bottom: 16px; }
+  .summary table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .summary td { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .summary td:first-child { font-weight: 700; color: #aaa; width: 40%; }
+  .summary td:last-child { color: #e2e8f0; font-family: monospace; }
+  .done { text-align: center; margin-top: 36px; }
+  .done p { font-size: 1.1rem; color: #555; margin-bottom: 16px; }
+  .done .btn { display: inline-block; background: #c0392b; color: #fff; padding: 14px 36px; border-radius: 30px; font-weight: 700; text-decoration: none; font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>📧 EmailJS Setup Guide</h1>
+  <p>Follow these steps to enable OTP verification and admin order notifications for Jabal Eatery</p>
+</div>
+
+<div class="container">
+
+  <div class="alert">
+    <strong>⚠️ Why emails aren't sending right now:</strong><br>
+    Your EmailJS template is most likely not configured to deliver to the recipient's address. The steps below will fix this permanently in about 10 minutes.
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-num">STEP 1</div>
+    <h2>Log in to EmailJS</h2>
+    <p>Go to <a href="https://www.emailjs.com" target="_blank"><strong>emailjs.com</strong></a> and sign in to your account.</p>
+    <p>Your account details:</p>
+    <ul>
+      <li>Public Key: <span class="highlight">ExDGCnG3oUz1NCkSb</span></li>
+      <li>Service ID: <span class="highlight">service_rgour2a</span></li>
+      <li>Template ID: <span class="highlight">template_mcvnz2d</span></li>
+    </ul>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-num">STEP 2</div>
+    <h2>Check your Email Service is connected to Gmail</h2>
+    <ol>
+      <li>In the left sidebar, click <strong>Email Services</strong></li>
+      <li>Find your service <span class="highlight">service_rgour2a</span></li>
+      <li>Make sure its status shows <span class="badge green">✓ Connected</span></li>
+      <li>If it shows <span class="badge red">Disconnected</span> — click it and re-authorise with Gmail</li>
+    </ol>
+    <div class="img-box">📸 Email Services → Your service should show a green "Connected" status</div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-num">STEP 3 — MOST IMPORTANT</div>
+    <h2>Configure your Email Template correctly</h2>
+    <ol>
+      <li>In the left sidebar click <strong>Email Templates</strong></li>
+      <li>Open template <span class="highlight">template_mcvnz2d</span></li>
+      <li>In the <strong>"To Email"</strong> field at the top, make sure it says exactly:<br>
+          <code style="background:#f0f0f0;padding:4px 10px;border-radius:6px;font-size:.95rem;">{{to_email}}</code>
+      </li>
+      <li>Set the <strong>"From Name"</strong> to: <code style="background:#f0f0f0;padding:4px 10px;border-radius:6px;">{{from_name}}</code></li>
+      <li>Set the <strong>Subject</strong> to: <code style="background:#f0f0f0;padding:4px 10px;border-radius:6px;">{{from_name}}</code></li>
+      <li>In the <strong>Body</strong> (HTML or Text), make sure it contains <code style="background:#f0f0f0;padding:4px 10px;border-radius:6px;">{{otp}}</code></li>
+    </ol>
+    <p>Copy this as your template body — it covers both OTP emails and order notifications:</p>
+    <div class="code">Hello {{to_name}},
+
+{{otp}}
+
+— Jabal Eatery Team</div>
+    <p><strong>Or for a nicer HTML body, use this:</strong></p>
+    <div class="code">&lt;div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:32px;border:1px solid #eee;border-radius:12px;"&gt;
+  &lt;h2 style="color:#c0392b;"&gt;Jabal Eatery 🍴&lt;/h2&gt;
+  &lt;p&gt;Hello &lt;strong&gt;{{to_name}}&lt;/strong&gt;,&lt;/p&gt;
+  &lt;div style="background:#f9f9f9;border-radius:8px;padding:20px 24px;margin:20px 0;white-space:pre-wrap;"&gt;{{otp}}&lt;/div&gt;
+  &lt;p style="color:#888;font-size:13px;"&gt;This message was sent by Jabal Eatery. Do not reply.&lt;/p&gt;
+&lt;/div&gt;</div>
+    <p>Click <strong>Save</strong> after editing, then click <strong>Test It!</strong> to verify it works.</p>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-num">STEP 4</div>
+    <h2>Test the template from EmailJS</h2>
+    <ol>
+      <li>While still in the template editor, click the <strong>"Test It!"</strong> button (top right)</li>
+      <li>Fill in the test values:<br>
+        <ul style="margin-top:8px;">
+          <li><strong>to_email</strong>: your own Gmail address</li>
+          <li><strong>to_name</strong>: Your Name</li>
+          <li><strong>otp</strong>: 123456</li>
+          <li><strong>from_name</strong>: Jabal Eatery Test</li>
+        </ul>
+      </li>
+      <li>Click <strong>Send Test Email</strong></li>
+      <li>Check your inbox — you should receive the test email within 30 seconds</li>
+      <li>If it arrives ✅ — your EmailJS is working. The site will now send real OTPs</li>
+      <li>If it doesn't arrive — check your spam folder first. Then re-check Step 2 (service connection)</li>
+    </ol>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="step-num">STEP 5</div>
+    <h2>Admin order notifications to roaldmason@gmail.com</h2>
+    <p>This is already coded in the app. When a customer places an order, the system sends a detailed order summary to <span class="highlight">roaldmason@gmail.com</span> automatically.</p>
+    <p>The notification email will contain:</p>
+    <ul>
+      <li>Order ID and date/time</li>
+      <li>Customer name, email, phone</li>
+      <li>Every item ordered with quantities and prices</li>
+      <li>Subtotal, tax, delivery fee, total</li>
+      <li>Delivery address or pickup confirmation</li>
+      <li>Payment method used</li>
+    </ul>
+    <p>No extra setup needed — as long as Steps 1–4 are done, this will work automatically.</p>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step">
+    <div class="step-num">STEP 6</div>
+    <h2>Check your allowed email addresses (Free plan)</h2>
+    <p>On EmailJS Free plan, you can only send emails <strong>to addresses you've verified</strong>.</p>
+    <ol>
+      <li>Go to <strong>Account → Email Addresses</strong> (or <strong>Allowed Emails</strong>)</li>
+      <li>Add and verify: <span class="highlight">roaldmason@gmail.com</span></li>
+      <li>Also add any Gmail address your users will sign in with during testing</li>
+    </ol>
+    <div class="alert">
+      <strong>Important (Free plan):</strong> EmailJS Free allows 200 emails/month and only to verified addresses.
+      If you upgrade to a paid plan, you can send to any address without pre-verification.
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary">
+    <h2>🔑 Your EmailJS Configuration</h2>
+    <table>
+      <tr><td>Public Key</td><td>ExDGCnG3oUz1NCkSb</td></tr>
+      <tr><td>Service ID</td><td>service_rgour2a</td></tr>
+      <tr><td>Template ID</td><td>template_mcvnz2d</td></tr>
+      <tr><td>Admin Email</td><td>roaldmason@gmail.com</td></tr>
+      <tr><td>SDK Version</td><td>@emailjs/browser v4 (CDN)</td></tr>
+      <tr><td>Template "To Email" field</td><td>{{to_email}}</td></tr>
+      <tr><td>Template body variable</td><td>{{otp}} (contains OTP or order details)</td></tr>
+    </table>
+  </div>
+
+  <div class="done">
+    <p>Once the template is saved in EmailJS, all sign-in OTPs, sign-up verification codes, and admin order notifications will flow automatically.</p>
+    <a href="home.html" class="btn">← Back to Jabal Eatery</a>
+  </div>
+
+</div>
+</body>
+</html>

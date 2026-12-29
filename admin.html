@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Jabal Eatery</title>
+  <link rel="stylesheet" href="home.css">
+  <script src="shared.js"></script>
+  <style>
+    .admin-page { max-width: 600px; margin: 60px auto; padding: 40px; }
+    .admin-form { background: #fff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    body.dark .admin-form { background: #1e1e1e; }
+    .admin-form h1 { margin-bottom: 24px; }
+    .admin-form input { width: 100%; padding: 14px; margin-bottom: 16px; border: 2px solid #e0e0e0; border-radius: 10px; box-sizing: border-box; }
+    body.dark .admin-form input { background: #2a2a2a; border-color: #444; color: #fff; }
+    .admin-form button { width: 100%; padding: 14px; background: #111827; color: white; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .admin-form button:hover { background: #4b5563; }
+    .admin-link { display: block; margin-top: 20px; text-align: center; color: #5B9BD5; }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <nav class="header-nav">
+      <a href="home.html">Home</a>
+      <button id="darkToggle">🌙</button>
+    </nav>
+  </header>
+  <div class="admin-page">
+    <div class="admin-form">
+      <h1>Admin Login</h1>
+      <form id="adminLoginForm">
+        <input type="text" id="adminEmail" placeholder="Admin Email" required>
+        <input type="password" id="adminPassword" placeholder="Password" required>
+        <button type="submit">Login</button>
+      </form>
+      <a href="home.html" class="admin-link">← Back to Home</a>
+    </div>
+  </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ADMIN_EMAIL = "admin@gmail.com";
+      const ADMIN_PASS = "#Dollart1";
+      const users = JSON.parse(localStorage.getItem("jabalUsers") || "[]");
+      const adminUser = users.find(u => u.email === ADMIN_EMAIL && u.password === ADMIN_PASS) || { email: ADMIN_EMAIL, password: ADMIN_PASS };
+      document.getElementById("adminLoginForm").onsubmit = (e) => {
+        e.preventDefault();
+        const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+        const password = document.getElementById("adminPassword").value;
+        if (email === ADMIN_EMAIL && password === ADMIN_PASS) {
+          localStorage.setItem("jabalAdmin", JSON.stringify({ email, isAdmin: true }));
+          const u = users.find(x => x.email === ADMIN_EMAIL);
+          if (u) localStorage.setItem("jabalUser", JSON.stringify({ ...u, isAdmin: true }));
+          window.location.href = "admin-dashboard.html";
+        } else {
+          alert("Invalid admin credentials. Email: admin@gmail.com, Password: #Dollart1");
+        }
+      };
+    });
+  </script>
+</body>
+</html>

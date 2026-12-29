@@ -1,0 +1,246 @@
+/* ======================================================
+   Auth Modal — Jabal Eatery — Polished Design
+   ====================================================== */
+
+/* ---------- Overlay ---------- */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  z-index: 1999;
+  display: none;
+  animation: fadeIn .25s ease;
+}
+@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+@keyframes slideUp { from { opacity:0; transform:translate(-50%,-45%) } to { opacity:1; transform:translate(-50%,-50%) } }
+
+/* ---------- Modal box ---------- */
+.auth-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px;
+  max-width: 96vw;
+  max-height: 92vh;
+  border-radius: 20px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.35);
+  z-index: 2000;
+  background: linear-gradient(155deg, #c0392b 0%, #900 55%, #600 100%);
+  display: none;
+  overflow: hidden;
+}
+
+.auth-modal-body {
+  padding: 28px 28px 24px;
+  max-height: 90vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.2) transparent;
+}
+.auth-modal-body::-webkit-scrollbar { width: 4px; }
+.auth-modal-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius:4px; }
+
+/* ---------- Form ---------- */
+.auth-form {
+  display: none;
+  flex-direction: column;
+}
+.auth-form.active { display: flex; }
+
+.auth-form h2,
+#welcome,
+#create {
+  color: #fff;
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin: 0 0 2px;
+  letter-spacing: -.3px;
+}
+
+/* ---------- Input Groups ---------- */
+.input-group {
+  margin-bottom: 14px;
+  position: relative;
+}
+.input-group label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,.55);
+  margin-bottom: 4px;
+}
+.input-group input[type="text"],
+.input-group input[type="email"],
+.input-group input[type="tel"],
+.input-group input[type="password"],
+.auth-form input[type="text"],
+.auth-form input[type="email"],
+.auth-form input[type="tel"],
+.auth-form input[type="password"] {
+  width: 100%;
+  padding: 11px 15px;
+  background: rgba(255,255,255,.12);
+  border: 1.5px solid rgba(255,255,255,.22);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.88rem;
+  font-family: inherit;
+  transition: border-color .2s, background .2s;
+  box-sizing: border-box;
+  outline: none;
+}
+.input-group input::placeholder,
+.auth-form input::placeholder { color: rgba(255,255,255,.4); }
+.input-group input:focus,
+.auth-form input:focus {
+  border-color: rgba(255,255,255,.6);
+  background: rgba(255,255,255,.17);
+}
+.input-group input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 30px #800 inset !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* ---------- Referral ---------- */
+.referral-input-group { display: flex; align-items: center; gap: 8px; }
+.referral-input-group input { flex:1; }
+.referral-status { font-weight: 700; font-size: 1rem; }
+.referral-status.valid  { color: #4ade80; }
+.referral-status.invalid { color: #f87171; }
+
+/* ---------- Checkbox ---------- */
+.auth-row { margin-bottom: 14px; }
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255,255,255,.75);
+  font-size: 0.81rem;
+  cursor: pointer;
+}
+.checkbox-label input[type="checkbox"] { width:16px; height:16px; accent-color: #fff; flex-shrink:0; }
+.checkbox {
+  display: flex; align-items: center; gap: 6px;
+  color: rgba(255,255,255,.75); font-size: 0.81rem; cursor:pointer; margin-bottom: 10px;
+}
+.checkbox input[type="checkbox"] { width:16px; height:16px; accent-color: #fff; }
+
+/* ---------- Primary Button ---------- */
+.auth-btn {
+  width: 100%;
+  padding: 12px;
+  background: #fff;
+  border: none;
+  border-radius: 10px;
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: inherit;
+  margin-bottom: 10px;
+}
+.auth-btn:hover { background: #f8f8f8; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.auth-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* ---------- Send OTP Button ---------- */
+#sendOtpSignin {
+  width: 100%;
+  padding: 10px;
+  background: rgba(255,255,255,.15);
+  border: 1.5px solid rgba(255,255,255,.3);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  margin-bottom: 10px;
+  transition: all .2s;
+}
+#sendOtpSignin:hover { background: rgba(255,255,255,.22); }
+
+/* ---------- OTP boxes ---------- */
+.otp-box-group {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.otp-box {
+  width: 40px;
+  height: 46px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: rgba(255,255,255,.12);
+  border: 1.5px solid rgba(255,255,255,.28);
+  border-radius: 10px;
+  color: #fff;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color .15s;
+}
+.otp-box:focus { border-color: rgba(255,255,255,.75); background: rgba(255,255,255,.18); }
+
+/* ---------- Divider ---------- */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 10px;
+  color: rgba(255,255,255,.38);
+  font-size: 0.72rem;
+}
+.divider::before, .divider::after { content:''; flex:1; border-bottom: 1px solid rgba(255,255,255,.18); }
+
+/* ---------- Google Button ---------- */
+.google-login-btn {
+  width: 100%;
+  padding: 10px;
+  background: rgba(255,255,255,.95);
+  border: none;
+  border-radius: 10px;
+  color: #333;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-family: inherit;
+  margin-bottom: 10px;
+  transition: all .2s;
+}
+.google-login-btn:hover { background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+
+/* ---------- Switch links ---------- */
+.auth-switch {
+  text-align: center;
+  font-size: 0.81rem;
+  color: rgba(255,255,255,.6);
+  margin: 2px 0 4px;
+}
+#switch { color: rgba(255,255,255,.6); font-size: 0.81rem; }
+.auth-signup-btn, .auth-link-btn {
+  background: none; border: none;
+  color: #ffc4c4; font-weight: 700;
+  cursor: pointer; font-size: 0.81rem;
+  font-family: inherit; text-decoration: underline; padding: 0 2px;
+}
+.auth-signup-btn:hover, .auth-link-btn:hover { color: #fff; }
+#goToSignup, #goToSignin { color: #ffc4c4; font-weight: 700; text-decoration: underline; }
+
+/* ---------- Helper text ---------- */
+.auth-subtitle { font-size: 0.79rem; color: rgba(255,255,255,.5); margin: -2px 0 14px; }
+.auth-link { font-size: 0.79rem; color: rgba(255,255,255,.65); text-decoration: underline; cursor: pointer; display: block; margin-bottom: 10px; }
+#forgotPassword, #backToSignin { color: rgba(255,255,255,.65); text-decoration: underline; cursor: pointer; font-size: 0.79rem; display: block; margin-bottom: 10px; }
+
+/* ---------- Dark mode ---------- */
+body.dark .auth-modal { background: linear-gradient(155deg, #7f1d1d 0%, #450a0a 100%); }

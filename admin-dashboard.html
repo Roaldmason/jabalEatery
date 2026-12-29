@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Jabal Eatery</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* ==================== CSS VARIABLES / DARK & LIGHT ==================== */
+    :root {
+      --bg: #0f1117; --surface: #1a1d27; --surface2: #22263a; --border: #2e3348;
+      --accent: #f59e0b; --accent2: #10b981; --accent3: #6366f1; --accent4: #ef4444;
+      --text: #f1f5f9; --muted: #94a3b8; --sidebar-w: 248px;
+    }
+    body.light-mode {
+      --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; transition: background .2s, color .2s; }
+
+    /* Header */
+    .adm-header { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 100; flex-shrink: 0; transition: background .2s, border-color .2s; }
+    .adm-logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--accent); letter-spacing: 1px; }
+    .adm-header-nav { display: flex; gap: 10px; align-items: center; }
+    .adm-header-nav a { text-decoration: none; color: var(--muted); font-size: 0.85rem; font-weight: 500; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); transition: all .2s; }
+    .adm-header-nav a:hover { color: var(--text); border-color: var(--accent); }
+    .dark-toggle-btn { padding: 6px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); cursor: pointer; font-size: 0.85rem; font-weight: 600; font-family: 'DM Sans', sans-serif; transition: all .2s; }
+    .dark-toggle-btn:hover { border-color: var(--accent); }
+
+    /* Layout */
+    .adm-shell { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 60px); }
+    .adm-sidebar { width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 16px 10px; gap: 2px; overflow-y: auto; flex-shrink: 0; transition: background .2s; }
+    .adm-sidebar-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); padding: 10px 12px 4px; }
+    .adm-nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 0.865rem; font-weight: 500; color: var(--muted); transition: all .15s; user-select: none; border: 1px solid transparent; }
+    .adm-nav-item:hover { background: var(--surface2); color: var(--text); }
+    .adm-nav-item.active { background: var(--surface2); color: var(--text); border-color: var(--border); }
+    .adm-nav-item .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .adm-main { flex: 1; overflow-y: auto; padding: 28px; }
+
+    /* Sections */
+    .adm-section { display: none; }
+    .adm-section.active { display: block; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 5px; }
+    .section-sub { color: var(--muted); font-size: 0.84rem; margin-bottom: 22px; }
+
+    /* Stat grid */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 26px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; position: relative; overflow: hidden; }
+    .stat-card::after { content: ''; position: absolute; bottom: -10px; right: -10px; width: 60px; height: 60px; border-radius: 50%; background: rgba(245,158,11,.06); }
+    .stat-icon { font-size: 1.4rem; margin-bottom: 6px; }
+    .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    .stat-value { font-size: 1.8rem; font-weight: 700; margin-top: 3px; }
+    .stat-delta { font-size: 0.72rem; color: var(--accent2); margin-top: 3px; }
+
+    /* Charts */
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 26px; }
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .chart-card h4 { font-size: 0.78rem; font-weight: 700; margin-bottom: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .chart-wrap { position: relative; height: 200px; }
+    .heatmap-cell { aspect-ratio: 1; border-radius: 3px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 0.55rem; color: transparent; cursor: pointer; transition: transform .15s; }
+    .heatmap-cell:hover { transform: scale(1.2); color: #fff; }
+    .heatmap-cell.i1 { background: rgba(16,185,129,.15); }
+    .heatmap-cell.i2 { background: rgba(16,185,129,.35); }
+    .heatmap-cell.i3 { background: rgba(16,185,129,.6); }
+    .heatmap-cell.i4 { background: rgba(16,185,129,.9); }
+    .funnel-step { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .funnel-bar-wrap { flex: 1; background: var(--surface2); border-radius: 6px; height: 32px; overflow: hidden; }
+    .funnel-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding: 0 10px; font-size: 0.78rem; font-weight: 700; transition: width .6s ease; }
+    .funnel-label { font-size: 0.75rem; color: var(--muted); min-width: 90px; text-align: right; }
+    .funnel-pct { font-size: 0.72rem; color: var(--muted); min-width: 40px; text-align: right; }
+
+    /* Table */
+    .adm-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 22px; overflow-x:auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 500px; }
+    th { padding: 11px 14px; text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--surface2); font-weight: 700; }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.015); }
+
+    /* Tags */
+    .tag { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 0.68rem; font-weight: 700; }
+    .tag-green { background: rgba(16,185,129,.12); color: #10b981; }
+    .tag-red { background: rgba(239,68,68,.12); color: #ef4444; }
+    .tag-yellow { background: rgba(245,158,11,.12); color: #f59e0b; }
+    .tag-blue { background: rgba(99,102,241,.12); color: #818cf8; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer; font-size: 0.855rem; font-weight: 600; font-family: 'DM Sans', sans-serif; transition: all .15s; }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-primary:hover { background: #d97706; }
+    .btn-danger { background: rgba(239,68,68,.15); color: var(--accent4); border: 1px solid rgba(239,68,68,.2); }
+    .btn-danger:hover { background: var(--accent4); color: #fff; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 7px; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .5px; }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 9px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.865rem; transition: border-color .15s; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--accent); }
+    .form-select option { background: var(--surface); }
+    .form-textarea { resize: vertical; min-height: 72px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 500; display: none; backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 26px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+    /* Product grid */
+    .product-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+    .product-admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: transform .15s, border-color .15s; }
+    .product-admin-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .product-admin-img { width: 100%; height: 130px; object-fit: cover; background: var(--surface2); display: block; }
+    .product-admin-body { padding: 12px; }
+    .product-admin-name { font-weight: 700; font-size: 0.88rem; margin-bottom: 3px; }
+    .product-admin-sub { font-size: 0.72rem; color: var(--muted); margin-bottom: 7px; line-height: 1.4; }
+    .product-admin-price { font-size: 1rem; font-weight: 700; color: var(--accent); }
+    .product-admin-actions { display: flex; gap: 6px; margin-top: 9px; }
+    .img-upload-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: border-color .15s; }
+    .img-upload-zone:hover { border-color: var(--accent); }
+    #menuItemImg { display: none; }
+
+    /* Pricing */
+    .pricing-product-row { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--border); }
+    .pricing-product-row:last-child { border-bottom: none; }
+    .pricing-product-row img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: var(--surface2); flex-shrink: 0; }
+    .pricing-product-name { flex: 1; font-weight: 600; font-size: 0.85rem; }
+    .pricing-input { width: 90px; padding: 6px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.855rem; text-align: center; font-family: 'DM Sans', sans-serif; }
+    .pricing-input:focus { outline: none; border-color: var(--accent); }
+    .price-save-btn { padding: 6px 12px; border: none; border-radius: 7px; background: var(--accent); color: #000; font-weight: 700; font-size: 0.75rem; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .order-status-select { padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 0.73rem; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+    /* Coupon */
+    .coupon-chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; background: var(--surface2); border: 1px dashed var(--accent); border-radius: 9px; font-size: 0.95rem; font-weight: 700; letter-spacing: 3px; color: var(--accent); }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 11px 18px; border-radius: 10px; font-size: 0.855rem; z-index: 9999; transform: translateY(80px); opacity: 0; transition: all .3s; pointer-events: none; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 3px solid var(--accent2); }
+    .toast.error { border-left: 3px solid var(--accent4); }
+
+    /* Reviews */
+    .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
+    .review-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .review-user { font-weight: 700; font-size: 0.88rem; }
+    .review-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .review-stars { color: #f59e0b; font-size: 1.1rem; }
+    .review-text { font-size: 0.84rem; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+    .review-product { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: var(--surface2); border-radius: 99px; font-size: 0.7rem; font-weight: 700; color: var(--accent); margin-top: 8px; }
+
+    /* User actions */
+    .user-action-btn { padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 0.72rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s; }
+    .user-action-btn:hover { border-color: var(--accent); }
+    .user-action-btn.danger { border-color: rgba(239,68,68,.3); color: var(--accent4); }
+    .user-action-btn.danger:hover { background: var(--accent4); color: #fff; }
+
+    .empty-state { text-align: center; padding: 44px 20px; color: var(--muted); }
+    .empty-state .ei { font-size: 2.5rem; margin-bottom: 10px; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    @media (max-width: 768px) {
+      .adm-sidebar { width: 56px; }
+      .adm-nav-item span:not(.icon) { display: none; }
+      .adm-sidebar-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="adm-header">
+  <div class="adm-logo">🍴 JABAL ADMIN</div>
+  <div class="adm-header-nav">
+    <a href="home.html">🏠 Home</a>
+    <a href="javascript:history.back()">← Back</a>
+    <button class="dark-toggle-btn" id="darkModeToggle">☀️ Light Mode</button>
+  </div>
+</header>
+
+<div class="adm-shell">
+  <aside class="adm-sidebar">
+    <div class="adm-sidebar-label">Main</div>
+    <div class="adm-nav-item active" data-tab="overview"><span class="icon">📊</span> <span>Overview</span></div>
+    <div class="adm-nav-item" data-tab="analytics"><span class="icon">📈</span> <span>Analytics</span></div>
+    <div class="adm-sidebar-label">Management</div>
+    <div class="adm-nav-item" data-tab="menu"><span class="icon">🍽️</span> <span>Menu Items</span></div>
+    <div class="adm-nav-item" data-tab="pricing"><span class="icon">💰</span> <span>Pricing</span></div>
+    <div class="adm-nav-item" data-tab="orders"><span class="icon">📦</span> <span>Orders</span></div>
+    <div class="adm-nav-item" data-tab="users"><span class="icon">👥</span> <span>Users</span></div>
+    <div class="adm-nav-item" data-tab="wallets"><span class="icon">💳</span> <span>Wallets</span></div>
+    <div class="adm-nav-item" data-tab="reviews"><span class="icon">⭐</span> <span>Reviews</span></div>
+    <div class="adm-sidebar-label">System</div>
+    <div class="adm-nav-item" data-tab="coupons"><span class="icon">🏷️</span> <span>Coupons</span></div>
+    <div class="adm-nav-item" data-tab="settings"><span class="icon">⚙️</span> <span>Settings</span></div>
+  </aside>
+
+  <main class="adm-main">
+    <!-- OVERVIEW -->
+    <section class="adm-section active" id="section-overview">
+      <h2 class="section-title">Overview</h2>
+      <p class="section-sub">Real-time snapshot of your restaurant operations</p>
+      <div class="stat-grid" id="overviewStats"></div>
+      <div class="chart-grid">
+        <div class="chart-card"><h4>📈 Revenue Trend (Last 14 days)</h4><div class="chart-wrap"><canvas id="lineChart"></canvas></div></div>
+        <div class="chart-card"><h4>💳 Payment Method Mix</h4><div class="chart-wrap"><canvas id="donutChart"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="adm-section" id="section-analytics">
+      <h2 class="section-title">Analytics</h2>
+      <p class="section-sub">Deep performance insights for your restaurant</p>
+      <div class="chart-grid">
+        <div class="chart-card"><h4>📊 Orders by Category</h4><div class="chart-wrap"><canvas id="barChart"></canvas></div></div>
+        <div class="chart-card"><h4>🍕 Order Status Distribution</h4><div class="chart-wrap"><canvas id="pieChart"></canvas></div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card"><h4>🌡️ Order Activity Heatmap (Hour × Day)</h4><div id="heatmapContainer"></div></div>
+        <div class="chart-card"><h4>🔽 Conversion Funnel</h4><div id="funnelContainer" style="padding:8px 0;"></div></div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section class="adm-section" id="section-menu">
+      <h2 class="section-title">Menu Items</h2>
+      <p class="section-sub">Add custom items that appear on the main site menu</p>
+      <div style="margin-bottom:20px;"><button class="btn btn-primary" id="addMenuItemBtn">+ Add Menu Item</button></div>
+      <div id="adminMenuGrid" class="product-admin-grid"></div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="adm-section" id="section-pricing">
+      <h2 class="section-title">Product Pricing</h2>
+      <p class="section-sub">Change prices — updates reflect immediately on the main page</p>
+      <div class="adm-table-wrap" id="pricingList"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="adm-section" id="section-orders">
+      <h2 class="section-title">Orders</h2>
+      <p class="section-sub">View and manage all customer orders. Admin receives email for each new order.</p>
+      <div style="margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="filterOrders('all')">All</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterOrders('ordered')">Pending</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterOrders('movement')">In Transit</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterOrders('delivered')">Delivered</button>
+        <button class="btn btn-ghost btn-sm" onclick="filterOrders('cancelled')">Cancelled</button>
+      </div>
+      <div class="adm-table-wrap">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- USERS -->
+    <section class="adm-section" id="section-users">
+      <h2 class="section-title">Users & Referrals</h2>
+      <p class="section-sub">All registered customers</p>
+      <div style="margin-bottom:14px;">
+        <input type="text" id="userSearch" class="form-input" style="max-width:280px;" placeholder="🔍 Search by name or email…">
+      </div>
+      <div class="adm-table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Referral ID</th><th>Referred By</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- WALLETS -->
+    <section class="adm-section" id="section-wallets">
+      <h2 class="section-title">Wallet Balances</h2>
+      <p class="section-sub">Track customer wallet balances and deposit history</p>
+      <div class="adm-table-wrap">
+        <table>
+          <thead><tr><th>User</th><th>Email</th><th>Balance (GH₵)</th><th>Total Deposited</th><th>Adjust Balance</th></tr></thead>
+          <tbody id="walletTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="adm-section" id="section-reviews">
+      <h2 class="section-title">Customer Reviews</h2>
+      <p class="section-sub">All reviews submitted by customers after their orders</p>
+      <div id="reviewsContainer"></div>
+    </section>
+
+    <!-- COUPONS -->
+    <section class="adm-section" id="section-coupons">
+      <h2 class="section-title">Coupons</h2>
+      <p class="section-sub">Generate and manage promotional coupon codes</p>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;max-width:480px;margin-bottom:24px;">
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Discount %</label><input type="number" id="couponDiscountInput" class="form-input" min="1" max="100" value="20"></div>
+          <div class="form-group"><label class="form-label">Expiry (Days)</label><input type="number" id="couponExpiryInput" class="form-input" min="1" value="7"></div>
+          <div class="form-group"><label class="form-label">Custom Code (optional)</label><input type="text" id="couponCustomCode" class="form-input" placeholder="Leave blank to auto-generate" maxlength="12"></div>
+        </div>
+        <button class="btn btn-primary" id="generateCouponBtn" style="width:100%;">🎟️ Generate Coupon</button>
+        <div id="couponResult" style="margin-top:18px;display:none;">
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">New Coupon:</p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="coupon-chip" id="couponDisplay"></div>
+            <button class="btn btn-ghost btn-sm" id="copyCouponBtn">📋 Copy</button>
+          </div>
+        </div>
+      </div>
+      <h3 style="margin-bottom:14px;font-size:1rem;">Active Coupons</h3>
+      <div class="adm-table-wrap">
+        <table>
+          <thead><tr><th>Code</th><th>Discount</th><th>Created</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="couponsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="adm-section" id="section-settings">
+      <h2 class="section-title">Settings</h2>
+      <p class="section-sub">Configure discounts, commissions, and payment settings</p>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:580px;margin-bottom:20px;">
+        <h3 style="margin-bottom:16px;font-size:1rem;">💰 Pricing & Commission</h3>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Admin Discount (%)</label><input type="number" id="adminDiscountInput" class="form-input" min="0" max="100"></div>
+          <div class="form-group"><label class="form-label">Promo Discount (%)</label><input type="number" id="promoDiscountInput" class="form-input" min="0" max="100"></div>
+          <div class="form-group"><label class="form-label">Commission (%)</label><input type="number" id="commissionInput" class="form-input" min="0" max="100"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Paystack Payment Link</label><input type="url" id="paystackLink" class="form-input" placeholder="https://paystack.shop/pay/…"></div>
+        <button class="btn btn-primary" id="saveSettingsBtn" style="width:100%;">💾 Save Settings</button>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:580px;">
+        <h3 style="margin-bottom:16px;font-size:1rem;">📧 Admin Email Notifications</h3>
+        <div class="form-group"><label class="form-label">Admin Email (receives order alerts)</label><input type="email" id="adminEmailInput" class="form-input" placeholder="admin@example.com"></div>
+        <button class="btn btn-primary" id="saveAdminEmailBtn" style="width:100%;">💾 Save Email</button>
+        <p style="font-size:0.75rem;color:var(--muted);margin-top:10px;">When a customer places an order, an email notification will be sent to this address via EmailJS.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ADD / EDIT MENU ITEM MODAL -->
+<div class="modal-overlay" id="menuItemModal">
+  <div class="modal-box">
+    <h3 class="modal-title" id="menuModalTitle">Add Menu Item</h3>
+    <form id="menuItemForm">
+      <input type="hidden" id="menuItemId">
+      <div class="form-group">
+        <label class="form-label">Product Image</label>
+        <div class="img-upload-zone" id="imgUploadZone">
+          <div id="imgPlaceholder"><div style="font-size:2rem;">📷</div><div style="font-size:0.82rem;color:var(--muted);margin-top:6px;">Click to upload photo</div></div>
+          <img id="imgPreview" style="display:none;max-width:100%;max-height:140px;border-radius:8px;margin-top:8px;" alt="">
+          <input type="file" id="menuItemImg" accept="image/*">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Item Name *</label><input type="text" id="menuItemName" class="form-input" required placeholder="e.g. Grilled Chicken"></div>
+        <div class="form-group"><label class="form-label">Price (GH₵) *</label><input type="number" id="menuItemPrice" class="form-input" required min="1" placeholder="150"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Subtitle / Description</label><textarea id="menuItemSubtitle" class="form-textarea" placeholder="Short description…"></textarea></div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="menuItemCategory" class="form-select">
+          <option value="chicken">Chicken</option><option value="fish">Fish</option><option value="rice">Rice</option>
+          <option value="drinks">Drinks</option><option value="snacks">Snacks</option>
+          <option value="promotions">Promotions</option><option value="other">Other</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="closeMenuModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="menuItemSubmitBtn">Add Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal-box">
+    <h3 class="modal-title">Order Details</h3>
+    <div id="orderDetailContent"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" id="closeOrderDetail">Close</button></div>
+  </div>
+</div>
+
+<!-- WALLET ADJUST MODAL -->
+<div class="modal-overlay" id="walletAdjustModal">
+  <div class="modal-box">
+    <h3 class="modal-title">Adjust Wallet Balance</h3>
+    <input type="hidden" id="walletAdjustUserId">
+    <div class="form-group"><label class="form-label">User</label><input type="text" id="walletAdjustUserName" class="form-input" disabled></div>
+    <div class="form-group"><label class="form-label">Current Balance (GH₵)</label><input type="text" id="walletAdjustCurrent" class="form-input" disabled></div>
+    <div class="form-group"><label class="form-label">New Balance (GH₵)</label><input type="number" id="walletAdjustNew" class="form-input" min="0" step="0.01"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="closeWalletAdjust">Cancel</button>
+      <button class="btn btn-primary" id="confirmWalletAdjust">Save Balance</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const admin = JSON.parse(localStorage.getItem("jabalAdmin") || "null");
+  if (!admin || !admin.isAdmin) { window.location.href = "admin.html"; return; }
+
+  /* ==================== EmailJS ==================== */
+  emailjs.init({ publicKey: "ExDGCnG3oUz1NCkSb" });
+  const EJSVC = "service_rgour2a";
+  const EJSTPL = "template_mcvnz2d";
+
+  /* ==================== Dark / Light Mode ==================== */
+  const toggleBtn = document.getElementById("darkModeToggle");
+  const savedMode = localStorage.getItem("adminMode") || "dark";
+  if (savedMode === "light") {
+    document.body.classList.add("light-mode");
+    toggleBtn.textContent = "🌙 Dark Mode";
+  }
+  toggleBtn.addEventListener("click", () => {
+    document.body.classList.toggle("light-mode");
+    const isLight = document.body.classList.contains("light-mode");
+    localStorage.setItem("adminMode", isLight ? "light" : "dark");
+    toggleBtn.textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+  });
+
+  /* ==================== Helpers ==================== */
+  const toast = (msg, type="success") => {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.className = "toast " + type + " show";
+    setTimeout(() => el.classList.remove("show"), 3200);
+  };
+  const getUsers = () => JSON.parse(localStorage.getItem("jabalUsers") || "[]");
+  const getOrders = () => JSON.parse(localStorage.getItem("jabalOrders") || "[]");
+  const getPricing = () => {
+    const d = JSON.parse(localStorage.getItem("jabalPricing") || "{}");
+    return { adminDiscount: d.adminDiscount ?? 0, promoDiscount: d.promoDiscount ?? 20, commission: d.commission ?? 0, paystackLink: d.paystackLink || "https://paystack.shop/pay/paymentsuraj" };
+  };
+  const savePricing = c => localStorage.setItem("jabalPricing", JSON.stringify(c));
+  const getMenuItems = () => JSON.parse(localStorage.getItem("jabalAdminMenuItems") || "[]");
+  const saveMenuItems = i => localStorage.setItem("jabalAdminMenuItems", JSON.stringify(i));
+  const getProductPrices = () => JSON.parse(localStorage.getItem("jabalProductPrices") || "{}");
+  const saveProductPrices = p => localStorage.setItem("jabalProductPrices", JSON.stringify(p));
+  const balanceForUser = id => Number(localStorage.getItem("jabalBalance_" + id) || 0);
+  const getAdminEmail = () => localStorage.getItem("jabalAdminEmail") || "";
+
+  const BUILTIN = [
+    { id:"b1", name:"Fried Crisp Chicken", price:200, image:"img/beef-kebab-lavash-onion-greens-bulgur_141793-16654.jpg", subtitle:"Golden crispy chicken with herbs.", category:"chicken" },
+    { id:"b2", name:"Crispy Fish Salad", price:180, image:"img/crispy-tubtim-fish-salad-thai-food-herb.jpg", subtitle:"Fresh Thai-style fish salad.", category:"fish" },
+    { id:"b3", name:"Grilled Tilapia", price:250, image:"img/chocolate-frappuccino-table.jpg", subtitle:"Fresh tilapia with banku and pepper.", category:"fish" },
+  ];
+
+  /* ==================== Navigation ==================== */
+  document.querySelectorAll(".adm-nav-item").forEach(item => {
+    item.addEventListener("click", () => {
+      document.querySelectorAll(".adm-nav-item").forEach(x => x.classList.remove("active"));
+      item.classList.add("active");
+      const tab = item.dataset.tab;
+      document.querySelectorAll(".adm-section").forEach(s => s.classList.toggle("active", s.id === "section-" + tab));
+      if (tab === "orders") renderOrders("all");
+      if (tab === "users") renderUsers();
+      if (tab === "wallets") loadWallets();
+      if (tab === "reviews") loadReviews();
+    });
+  });
+
+  /* ==================== Send Admin Order Email ==================== */
+  function sendAdminOrderEmail(order, user) {
+    const adminEmail = getAdminEmail();
+    if (!adminEmail) return;
+    const items = (order.items || []).map(i => `${i.name} x${i.quantity} — GH₵${(i.price * i.quantity).toFixed(2)}`).join(", ");
+    emailjs.send(EJSVC, EJSTPL, {
+      to_email: adminEmail,
+      to_name: "Admin",
+      otp: "NEW ORDER",
+      from_name: `Jabal Eatery — Order ${order.orderId}`,
+      // extra details embedded in the message
+      message: `New Order Received!\nOrder ID: ${order.orderId}\nCustomer: ${user?.name || "Guest"} (${user?.email || "—"})\nPhone: ${user?.phone || "—"}\nItems: ${items}\nTotal: GH₵${Number(order.total||0).toFixed(2)}\nPayment: ${order.paymentMethod || "—"}\nDelivery: ${order.address || "Pickup"}\nDate: ${new Date(order.date||Date.now()).toLocaleString()}`
+    }).catch(() => {}); // silent fail
+  }
+  // Also expose globally so app-main.js can call it
+  window.jabalSendAdminOrderEmail = sendAdminOrderEmail;
+
+  /* ==================== OVERVIEW ==================== */
+  (function loadOverview() {
+    const users = getUsers().filter(u => !u.isAdmin);
+    const orders = getOrders();
+    const totalRev = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+    const today = new Date().toISOString().slice(0, 10);
+    const todayO = orders.filter(o => (o.date || "").slice(0, 10) === today);
+    const delivered = orders.filter(o => o.status === "delivered").length;
+    const pending = orders.filter(o => !["delivered","cancelled"].includes(o.status)).length;
+    document.getElementById("overviewStats").innerHTML = `
+      <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">Total Users</div><div class="stat-value">${users.length}</div><div class="stat-delta">Registered accounts</div></div>
+      <div class="stat-card"><div class="stat-icon">📦</div><div class="stat-label">Total Orders</div><div class="stat-value">${orders.length}</div><div class="stat-delta">${delivered} delivered</div></div>
+      <div class="stat-card"><div class="stat-icon">💵</div><div class="stat-label">Total Revenue</div><div class="stat-value">GH₵ ${totalRev.toFixed(0)}</div><div class="stat-delta">All time earnings</div></div>
+      <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-label">Today's Orders</div><div class="stat-value">${todayO.length}</div><div class="stat-delta">GH₵ ${todayO.reduce((s,o)=>s+Number(o.total||0),0).toFixed(0)} today</div></div>
+      <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-label">Pending Orders</div><div class="stat-value">${pending}</div><div class="stat-delta">Need attention</div></div>
+      <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-label">Reviews</div><div class="stat-value">${countReviews()}</div><div class="stat-delta">Customer feedback</div></div>`;
+
+    const byDay = {}; orders.forEach(o => { const d = (o.date||"").slice(0,10); if(d) byDay[d] = (byDay[d]||0) + Number(o.total||0); });
+    const days = Object.keys(byDay).sort().slice(-14); const vals = days.map(d => byDay[d]);
+    const lc = document.getElementById("lineChart");
+    if (lc) new Chart(lc, { type:"line", data:{ labels:days.map(d=>d.slice(5)), datasets:[{ label:"Revenue", data:vals, borderColor:"#f59e0b", backgroundColor:"rgba(245,158,11,.08)", fill:true, tension:.4, pointRadius:4, pointBackgroundColor:"#f59e0b" }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#94a3b8",font:{size:10}},grid:{color:"rgba(255,255,255,.04)"}}, y:{ticks:{color:"#94a3b8",font:{size:10}},grid:{color:"rgba(255,255,255,.04)"}} } } });
+
+    const mix = {}; orders.forEach(o => { const m=(o.paymentMethod||"other").toLowerCase(); mix[m]=(mix[m]||0)+Number(o.total||0); });
+    const dc = document.getElementById("donutChart");
+    if (dc) new Chart(dc, { type:"doughnut", data:{ labels:Object.keys(mix), datasets:[{ data:Object.values(mix), backgroundColor:["#f59e0b","#10b981","#6366f1","#ef4444","#06b6d4"], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{color:"#94a3b8",font:{size:11},padding:12}}} } });
+  })();
+
+  function countReviews() {
+    let c = 0;
+    const users = getUsers();
+    const orders = getOrders();
+    orders.forEach(o => { if(localStorage.getItem("jabalReview_"+(o.userId||"guest")+"_"+o.orderId)) c++; });
+    return c;
+  }
+
+  /* ==================== ANALYTICS ==================== */
+  (function loadAnalytics() {
+    const orders = getOrders();
+    const cats = {}; orders.forEach(o => (o.items||[]).forEach(it => { const c=it.category||"Other"; cats[c]=(cats[c]||0)+1; }));
+    if(!Object.keys(cats).length) cats["No data"]=0;
+    const bc = document.getElementById("barChart");
+    if (bc) new Chart(bc, { type:"bar", data:{ labels:Object.keys(cats), datasets:[{ label:"Orders", data:Object.values(cats), backgroundColor:["#f59e0b","#10b981","#6366f1","#ef4444","#06b6d4","#ec4899","#8b5cf6"], borderRadius:6, borderSkipped:false }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:"#94a3b8",font:{size:10}},grid:{color:"rgba(255,255,255,.04)"}}, y:{ticks:{color:"#94a3b8",font:{size:10}},grid:{color:"rgba(255,255,255,.04)"}} } } });
+
+    const statuses = { Ordered:0, "In Transit":0, Delivered:0, Cancelled:0 };
+    orders.forEach(o => { if(o.status==="delivered") statuses.Delivered++; else if(o.status==="cancelled") statuses.Cancelled++; else if(o.status==="movement") statuses["In Transit"]++; else statuses.Ordered++; });
+    const pc = document.getElementById("pieChart");
+    if (pc) new Chart(pc, { type:"pie", data:{ labels:Object.keys(statuses), datasets:[{ data:Object.values(statuses), backgroundColor:["#f59e0b","#6366f1","#10b981","#ef4444"], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"bottom",labels:{color:"#94a3b8",font:{size:11},padding:12}}} } });
+
+    const dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const matrix = Array.from({length:8}, () => Array(7).fill(0));
+    orders.forEach(o => { if(!o.date) return; const d=new Date(o.date); const hSlot=Math.floor(d.getHours()/3); matrix[hSlot][d.getDay()]++; });
+    const maxVal = Math.max(1, ...matrix.flat());
+    let hmap = `<div style="display:grid;grid-template-columns:44px repeat(7,1fr);gap:3px;margin-top:8px;">`;
+    hmap += `<div></div>`;
+    dayNames.forEach(d => { hmap += `<div style="font-size:0.6rem;color:var(--muted);text-align:center;padding-bottom:4px;">${d}</div>`; });
+    const hrLabels = ["00","03","06","09","12","15","18","21"];
+    matrix.forEach((row, hi) => {
+      hmap += `<div style="font-size:0.58rem;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:5px;">${hrLabels[hi]}h</div>`;
+      row.forEach((val, di) => {
+        const pct = val/maxVal; const cls = pct===0?"":(pct<.25?"i1":pct<.5?"i2":pct<.75?"i3":"i4");
+        hmap += `<div class="heatmap-cell ${cls}" title="${dayNames[di]} ${hrLabels[hi]}:00 — ${val} orders">${val||""}</div>`;
+      });
+    });
+    hmap += '</div>';
+    document.getElementById("heatmapContainer").innerHTML = hmap;
+
+    const total = orders.length || 0;
+    const withItems = orders.filter(o=>o.items?.length>0).length;
+    const paid = orders.filter(o=>o.paymentMethod&&!["cash","pay_on_pickup"].includes(o.paymentMethod)).length;
+    const deliv = orders.filter(o=>o.status==="delivered").length;
+    const rev = countReviews();
+    const steps = [
+      { label:"Orders Placed", v:total, c:"#f59e0b" },
+      { label:"With Items", v:withItems, c:"#10b981" },
+      { label:"Paid Online", v:paid, c:"#6366f1" },
+      { label:"Delivered", v:deliv, c:"#06b6d4" },
+      { label:"Reviewed", v:rev, c:"#ec4899" }
+    ];
+    const mx = steps[0].v || 1;
+    document.getElementById("funnelContainer").innerHTML = steps.map(s => `
+      <div class="funnel-step">
+        <div class="funnel-label">${s.label}</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${Math.max(5,(s.v/mx)*100)}%;background:${s.c}18;border-left:3px solid ${s.c};color:${s.c}">${s.v}</div></div>
+        <div class="funnel-pct">${total ? Math.round(s.v/total*100)+"%" : "—"}</div>
+      </div>`).join('');
+  })();
+
+  /* ==================== MENU ITEMS ==================== */
+  let uploadedImg = null;
+  function loadMenuItems() {
+    const items = getMenuItems();
+    const grid = document.getElementById("adminMenuGrid");
+    if (!items.length) { grid.innerHTML = '<div class="empty-state"><div class="ei">🍽️</div><p>No custom items yet.<br><small>Click "Add Menu Item" to start.</small></p></div>'; return; }
+    grid.innerHTML = items.map(item => `
+      <div class="product-admin-card">
+        <img class="product-admin-img" src="${item.image||''}" alt="${item.name}" onerror="this.src='img/chocolate-frappuccino-table.jpg'">
+        <div class="product-admin-body">
+          <div class="product-admin-name">${item.name}</div>
+          <div class="product-admin-sub">${item.subtitle||''}</div>
+          <div class="product-admin-price">GH₵ ${Number(item.price).toFixed(0)}</div>
+          <div class="product-admin-actions">
+            <button class="btn btn-ghost btn-sm" onclick="editMenuItem('${item.id}')">✏️ Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMenuItem('${item.id}')">🗑️ Del</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  window.editMenuItem = id => {
+    const item = getMenuItems().find(x => x.id === id); if (!item) return;
+    document.getElementById("menuModalTitle").textContent = "Edit Menu Item";
+    document.getElementById("menuItemSubmitBtn").textContent = "Save Changes";
+    document.getElementById("menuItemId").value = id;
+    document.getElementById("menuItemName").value = item.name;
+    document.getElementById("menuItemPrice").value = item.price;
+    document.getElementById("menuItemSubtitle").value = item.subtitle || "";
+    document.getElementById("menuItemCategory").value = item.category || "other";
+    if (item.image) { document.getElementById("imgPreview").src = item.image; document.getElementById("imgPreview").style.display = "block"; document.getElementById("imgPlaceholder").style.display = "none"; }
+    document.getElementById("menuItemModal").classList.add("open");
+  };
+  window.deleteMenuItem = id => {
+    if (!confirm("Delete this item?")) return;
+    saveMenuItems(getMenuItems().filter(x => x.id !== id));
+    loadMenuItems(); loadPricingSection(); toast("Item deleted");
+  };
+  document.getElementById("addMenuItemBtn").addEventListener("click", () => {
+    document.getElementById("menuModalTitle").textContent = "Add Menu Item";
+    document.getElementById("menuItemSubmitBtn").textContent = "Add Item";
+    document.getElementById("menuItemForm").reset();
+    document.getElementById("menuItemId").value = ""; uploadedImg = null;
+    document.getElementById("imgPreview").style.display = "none"; document.getElementById("imgPlaceholder").style.display = "block";
+    document.getElementById("menuItemModal").classList.add("open");
+  });
+  document.getElementById("closeMenuModal").addEventListener("click", () => document.getElementById("menuItemModal").classList.remove("open"));
+  document.getElementById("imgUploadZone").addEventListener("click", () => document.getElementById("menuItemImg").click());
+  document.getElementById("menuItemImg").addEventListener("change", e => {
+    const file = e.target.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = ev => { uploadedImg = ev.target.result; document.getElementById("imgPreview").src = uploadedImg; document.getElementById("imgPreview").style.display = "block"; document.getElementById("imgPlaceholder").style.display = "none"; };
+    r.readAsDataURL(file);
+  });
+  document.getElementById("menuItemForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const id = document.getElementById("menuItemId").value;
+    const items = getMenuItems();
+    const newItem = { id: id || "adm_" + Date.now(), name: document.getElementById("menuItemName").value.trim(), price: Number(document.getElementById("menuItemPrice").value), subtitle: document.getElementById("menuItemSubtitle").value.trim(), category: document.getElementById("menuItemCategory").value, image: uploadedImg || (id ? items.find(x=>x.id===id)?.image : "img/beef-kebab-lavash-onion-greens-bulgur_141793-16654.jpg"), createdAt: new Date().toISOString() };
+    if (id) { const idx = items.findIndex(x=>x.id===id); if(idx>=0) items[idx]=newItem; else items.push(newItem); } else { items.push(newItem); }
+    saveMenuItems(items); uploadedImg = null;
+    document.getElementById("menuItemModal").classList.remove("open");
+    loadMenuItems(); loadPricingSection(); toast(id ? "Item updated ✓" : "Item added ✓");
+  });
+  loadMenuItems();
+
+  /* ==================== PRICING ==================== */
+  function loadPricingSection() {
+    const overrides = getProductPrices();
+    const all = [...BUILTIN, ...getMenuItems().map(i => ({...i, isAdmin:true}))];
+    if (!all.length) { document.getElementById("pricingList").innerHTML = '<div class="empty-state"><div class="ei">💰</div><p>No products found.</p></div>'; return; }
+    document.getElementById("pricingList").innerHTML = '<div style="padding:0;">' + all.map(p => {
+      const cur = overrides[p.id] !== undefined ? overrides[p.id] : p.price;
+      return `<div class="pricing-product-row">
+        <img src="${p.image||''}" alt="${p.name}" onerror="this.src='img/chocolate-frappuccino-table.jpg'">
+        <div class="pricing-product-name">${p.name}<div style="font-size:0.7rem;color:var(--muted);">${p.category||''} ${p.isAdmin?"• Custom":"• Built-in"}</div></div>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span style="font-size:0.78rem;color:var(--muted);">GH₵</span>
+          <input type="number" class="pricing-input" data-id="${p.id}" value="${cur}" min="1" step="1">
+          <button class="price-save-btn" onclick="savePrice('${p.id}')">Save</button>
+        </div>
+      </div>`;
+    }).join('') + '</div>';
+  }
+  window.savePrice = id => {
+    const inp = document.querySelector(`.pricing-input[data-id="${id}"]`); if (!inp) return;
+    const val = Number(inp.value); if (val < 1) { toast("Price must be ≥ 1", "error"); return; }
+    const prices = getProductPrices(); prices[id] = val; saveProductPrices(prices);
+    toast("Price saved — reflects on main site ✓");
+  };
+  loadPricingSection();
+
+  /* ==================== ORDERS ==================== */
+  let currentOrderFilter = "all";
+  function renderOrders(filter) {
+    currentOrderFilter = filter;
+    const orders = getOrders();
+    const users = getUsers();
+    const body = document.getElementById("ordersTableBody");
+    let list = [...orders].reverse();
+    if (filter !== "all") list = list.filter(o => (o.status||"ordered") === filter);
+    if (!list.length) { body.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:32px;">No orders${filter!=="all"?" with this status":""}</td></tr>`; return; }
+    body.innerHTML = list.map(o => {
+      const user = users.find(u => u.id === o.userId);
+      const sc = o.status==="delivered"?"tag-green":o.status==="cancelled"?"tag-red":"tag-yellow";
+      const sl = o.status==="delivered"?"✓ Delivered":o.status==="cancelled"?"✗ Cancelled":"⏳ "+(o.status||"ordered");
+      return `<tr>
+        <td style="font-family:monospace;font-size:0.75rem;">${o.orderId||"—"}</td>
+        <td style="font-weight:600;">${user?.name||"Guest"}<div style="font-size:0.7rem;color:var(--muted);">${user?.email||""}</div></td>
+        <td style="color:var(--muted);">${(o.items||[]).length} item(s)</td>
+        <td style="font-weight:700;">GH₵ ${Number(o.total||0).toFixed(2)}</td>
+        <td><span class="tag ${sc}">${sl}</span></td>
+        <td style="text-transform:capitalize;font-size:0.8rem;">${o.paymentMethod||"—"}</td>
+        <td style="color:var(--muted);font-size:0.75rem;">${o.date?new Date(o.date).toLocaleDateString():"—"}</td>
+        <td style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <select class="order-status-select" onchange="updateOrderStatus('${o.orderId}',this.value)">
+            <option value="">— Update —</option>
+            <option value="ordered">Ordered</option>
+            <option value="movement">In Transit</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="viewOrderDetail('${o.orderId}')">👁 View</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  window.filterOrders = f => renderOrders(f);
+  renderOrders("all");
+
+  window.updateOrderStatus = (orderId, status) => {
+    if (!status) return;
+    const orders = getOrders();
+    const idx = orders.findIndex(o => o.orderId === orderId); if(idx<0) return;
+    orders[idx].status = status;
+    if (status==="delivered") orders[idx].deliveredAt = new Date().toISOString();
+    localStorage.setItem("jabalOrders", JSON.stringify(orders));
+    toast("Status updated: " + status + " ✓");
+    setTimeout(() => renderOrders(currentOrderFilter), 600);
+  };
+
+  window.viewOrderDetail = orderId => {
+    const o = getOrders().find(x => x.orderId === orderId);
+    const users = getUsers();
+    if (!o) return;
+    const user = users.find(u => u.id === o.userId);
+    const itemsHtml = (o.items||[]).map(it => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.85rem;"><span>${it.name} × ${it.quantity}</span><span style="font-weight:700;">GH₵ ${(it.price*it.quantity).toFixed(2)}</span></div>`).join('');
+    document.getElementById("orderDetailContent").innerHTML = `
+      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:14px;">Order ID: <strong style="color:var(--text);font-family:monospace;">${o.orderId}</strong></div>
+      <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px;">
+        <div style="font-weight:700;margin-bottom:6px;">👤 Customer</div>
+        <div>${user?.name||"Guest"} — ${user?.email||"—"}</div>
+        <div style="color:var(--muted);font-size:0.8rem;">${user?.phone||"—"}</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:14px;">
+        <div style="font-weight:700;margin-bottom:8px;">🍽️ Items</div>
+        ${itemsHtml}
+        <div style="display:flex;justify-content:space-between;padding:8px 0 0;font-weight:700;">Total<span>GH₵ ${Number(o.total||0).toFixed(2)}</span></div>
+      </div>
+      <div style="background:var(--surface2);border-radius:10px;padding:14px;">
+        <div style="font-size:0.82rem;"><strong>Payment:</strong> ${o.paymentMethod||"—"}</div>
+        <div style="font-size:0.82rem;margin-top:4px;"><strong>Address:</strong> ${o.address||"Pickup"}</div>
+        <div style="font-size:0.82rem;margin-top:4px;"><strong>Date:</strong> ${o.date?new Date(o.date).toLocaleString():"—"}</div>
+        <div style="font-size:0.82rem;margin-top:4px;"><strong>Status:</strong> ${o.status||"ordered"}</div>
+      </div>`;
+    document.getElementById("orderDetailModal").classList.add("open");
+  };
+  document.getElementById("closeOrderDetail").addEventListener("click", () => document.getElementById("orderDetailModal").classList.remove("open"));
+
+  /* ==================== USERS ==================== */
+  function renderUsers(query) {
+    let users = getUsers().filter(u => !u.isAdmin);
+    if (query) {
+      const q = query.toLowerCase();
+      users = users.filter(u => (u.name||"").toLowerCase().includes(q) || (u.email||"").toLowerCase().includes(q));
+    }
+    const body = document.getElementById("usersTableBody");
+    if (!users.length) { body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px;">No users found</td></tr>'; return; }
+    const allUsers = getUsers();
+    body.innerHTML = users.map(u => {
+      const refBy = u.referredBy ? (allUsers.find(x=>x.id===u.referredBy)?.name || u.referredBy) : "—";
+      return `<tr>
+        <td style="font-weight:600;">${u.name||"—"}</td>
+        <td style="font-size:0.8rem;">${u.email||"—"}</td>
+        <td>${u.phone||"—"}</td>
+        <td><span class="tag tag-blue" style="font-family:monospace;">${u.referralId||"—"}</span></td>
+        <td style="color:var(--muted);">${refBy}</td>
+        <td style="color:var(--muted);font-size:0.75rem;">${u.createdAt?new Date(u.createdAt).toLocaleDateString():"—"}</td>
+        <td><button class="user-action-btn danger" onclick="deleteUser('${u.id}')">🗑️ Delete</button></td>
+      </tr>`;
+    }).join('');
+  }
+  renderUsers();
+  document.getElementById("userSearch").addEventListener("input", e => renderUsers(e.target.value.trim()));
+  window.deleteUser = id => {
+    if (!confirm("Permanently delete this user and all their data?")) return;
+    const users = getUsers().filter(u => u.id !== id);
+    localStorage.setItem("jabalUsers", JSON.stringify(users));
+    localStorage.removeItem("jabalBalance_" + id);
+    localStorage.removeItem("jabalBalanceHistory_" + id);
+    renderUsers(); toast("User deleted");
+  };
+
+  /* ==================== WALLETS ==================== */
+  function loadWallets() {
+    const users = getUsers().filter(u => !u.isAdmin);
+    document.getElementById("walletTableBody").innerHTML = users.map(u => {
+      const bal = balanceForUser(u.id);
+      const hist = JSON.parse(localStorage.getItem("jabalBalanceHistory_"+u.id)||"[]");
+      const dep = hist.filter(h=>h.type==="deposit").reduce((s,h)=>s+Number(h.amount||0),0);
+      return `<tr>
+        <td style="font-weight:600;">${u.name||"—"}</td>
+        <td style="font-size:0.8rem;">${u.email||"—"}</td>
+        <td style="font-weight:700;color:${bal>0?"var(--accent2)":"var(--muted)"};">GH₵ ${bal.toFixed(2)}</td>
+        <td style="color:var(--muted);">GH₵ ${dep.toFixed(2)}</td>
+        <td><button class="user-action-btn" onclick="openWalletAdjust('${u.id}','${u.name||""}',${bal})">✏️ Adjust</button></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px;">No wallet data</td></tr>';
+  }
+  loadWallets();
+
+  window.openWalletAdjust = (uid, name, bal) => {
+    document.getElementById("walletAdjustUserId").value = uid;
+    document.getElementById("walletAdjustUserName").value = name;
+    document.getElementById("walletAdjustCurrent").value = "GH₵ " + Number(bal).toFixed(2);
+    document.getElementById("walletAdjustNew").value = Number(bal).toFixed(2);
+    document.getElementById("walletAdjustModal").classList.add("open");
+  };
+  document.getElementById("closeWalletAdjust").addEventListener("click", () => document.getElementById("walletAdjustModal").classList.remove("open"));
+  document.getElementById("confirmWalletAdjust").addEventListener("click", () => {
+    const uid = document.getElementById("walletAdjustUserId").value;
+    const newVal = Number(document.getElementById("walletAdjustNew").value);
+    if (isNaN(newVal) || newVal < 0) { toast("Enter a valid amount", "error"); return; }
+    localStorage.setItem("jabalBalance_" + uid, newVal.toFixed(2));
+    const hist = JSON.parse(localStorage.getItem("jabalBalanceHistory_"+uid)||"[]");
+    hist.unshift({ type:"admin_adjust", amount:newVal, date:new Date().toISOString() });
+    localStorage.setItem("jabalBalanceHistory_"+uid, JSON.stringify(hist.slice(0,50)));
+    document.getElementById("walletAdjustModal").classList.remove("open");
+    loadWallets(); toast("Balance updated ✓");
+  });
+
+  /* ==================== REVIEWS ==================== */
+  function loadReviews() {
+    const orders = getOrders();
+    const users = getUsers();
+    const container = document.getElementById("reviewsContainer");
+    const reviews = [];
+    orders.forEach(o => {
+      const key = "jabalReview_"+(o.userId||"guest")+"_"+o.orderId;
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      try {
+        const r = JSON.parse(raw);
+        const user = users.find(u => u.id === o.userId);
+        reviews.push({ ...r, orderId: o.orderId, user, order: o });
+      } catch {}
+    });
+    if (!reviews.length) {
+      container.innerHTML = '<div class="empty-state"><div class="ei">⭐</div><p>No reviews yet.<br><small>Reviews appear after customers rate their orders.</small></p></div>';
+      return;
+    }
+    reviews.sort((a,b) => new Date(b.date||0) - new Date(a.date||0));
+    container.innerHTML = reviews.map(r => {
+      const stars = "★".repeat(r.rating||5) + "☆".repeat(5-(r.rating||5));
+      const items = (r.order?.items||[]).map(i=>i.name).join(", ");
+      return `<div class="review-card">
+        <div class="review-header">
+          <div>
+            <div class="review-user">${r.user?.name||"Anonymous"}</div>
+            <div class="review-meta">${r.user?.email||"—"} · ${r.date?new Date(r.date).toLocaleDateString():"—"}</div>
+          </div>
+          <div class="review-stars">${stars}</div>
+        </div>
+        <div class="review-text">${r.comment||r.text||"No comment provided."}</div>
+        ${items?`<div class="review-product">🍽️ ${items}</div>`:""}
+        <div style="margin-top:8px;font-size:0.72rem;color:var(--muted);">Order: <span style="font-family:monospace;">${r.orderId||"—"}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ==================== COUPONS ==================== */
+  function loadCoupons() {
+    const coupons = JSON.parse(localStorage.getItem("jabalCoupons")||"[]");
+    const body = document.getElementById("couponsTableBody");
+    if (!coupons.length) { body.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No coupons yet</td></tr>'; return; }
+    body.innerHTML = coupons.map((c,i) => {
+      const exp = c.expiresAt ? new Date(c.expiresAt).toLocaleDateString() : "—";
+      const expired = c.expiresAt && new Date() > new Date(c.expiresAt);
+      return `<tr>
+        <td><span class="coupon-chip" style="font-size:0.78rem;padding:4px 12px;">${c.code}</span></td>
+        <td><span class="tag tag-yellow">${c.discount}% off</span></td>
+        <td style="color:var(--muted);font-size:0.78rem;">${c.createdAt?new Date(c.createdAt).toLocaleDateString():"—"}</td>
+        <td style="color:var(--muted);font-size:0.78rem;">${exp}</td>
+        <td><span class="tag ${expired?"tag-red":"tag-green"}">${expired?"Expired":"Active"}</span></td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="copyCouponCode('${c.code}')">📋</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCoupon(${i})">Delete</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  window.copyCouponCode = code => { navigator.clipboard.writeText(code).then(() => toast("Copied: " + code)); };
+  window.deleteCoupon = i => {
+    if (!confirm("Delete coupon?")) return;
+    const c = JSON.parse(localStorage.getItem("jabalCoupons")||"[]"); c.splice(i,1);
+    localStorage.setItem("jabalCoupons", JSON.stringify(c)); loadCoupons(); toast("Coupon deleted");
+  };
+  document.getElementById("generateCouponBtn").addEventListener("click", () => {
+    const discount = Number(document.getElementById("couponDiscountInput").value)||20;
+    const days = Number(document.getElementById("couponExpiryInput").value)||7;
+    const customCode = document.getElementById("couponCustomCode").value.trim().toUpperCase().replace(/\s+/g,"");
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = customCode || ("JABAL" + Array.from({length:5}, ()=>chars[Math.floor(Math.random()*chars.length)]).join(''));
+    // Check uniqueness
+    const existing = JSON.parse(localStorage.getItem("jabalCoupons")||"[]");
+    if (existing.some(c=>c.code===code)) { toast("Code already exists, try another", "error"); return; }
+    const expiresAt = new Date(Date.now()+days*86400000).toISOString();
+    existing.push({ code, discount, createdAt:new Date().toISOString(), expiresAt });
+    localStorage.setItem("jabalCoupons", JSON.stringify(existing));
+    document.getElementById("couponDisplay").textContent = code;
+    document.getElementById("couponResult").style.display = "block";
+    document.getElementById("couponCustomCode").value = "";
+    loadCoupons(); toast("Coupon generated ✓");
+  });
+  document.getElementById("copyCouponBtn").addEventListener("click", () => {
+    const code = document.getElementById("couponDisplay").textContent;
+    navigator.clipboard.writeText(code).then(() => toast("Copied: " + code));
+  });
+  loadCoupons();
+
+  /* ==================== SETTINGS ==================== */
+  const cfg = getPricing();
+  document.getElementById("adminDiscountInput").value = cfg.adminDiscount;
+  document.getElementById("promoDiscountInput").value = cfg.promoDiscount;
+  document.getElementById("commissionInput").value = cfg.commission;
+  document.getElementById("paystackLink").value = cfg.paystackLink;
+  document.getElementById("adminEmailInput").value = getAdminEmail();
+
+  document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+    savePricing({ adminDiscount:Number(document.getElementById("adminDiscountInput").value)||0, promoDiscount:Number(document.getElementById("promoDiscountInput").value)||20, commission:Number(document.getElementById("commissionInput").value)||0, paystackLink:document.getElementById("paystackLink").value.trim()||"https://paystack.shop/pay/paymentsuraj" });
+    toast("Settings saved ✓");
+  });
+  document.getElementById("saveAdminEmailBtn").addEventListener("click", () => {
+    const email = document.getElementById("adminEmailInput").value.trim();
+    if (email && !email.includes("@")) { toast("Enter a valid email", "error"); return; }
+    localStorage.setItem("jabalAdminEmail", email);
+    toast(email ? "Admin email saved ✓" : "Admin email cleared");
+  });
+});
+</script>
+</body>
+</html>

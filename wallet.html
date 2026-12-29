@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wallet - Jabal Eatery</title>
+  <link rel="icon" type="image/png" href="images/jabal-logo.png">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="wallet.css">
+  <link rel="stylesheet" href="liquid.css">
+  <script src="shared.js"></script>
+  </head>
+<body>
+  <header class="main-header">
+    <h2 id="logo"><a href="home.html">JABAL EATERY 🍴</a></h2>
+    <nav class="navigate">
+      <a href="home.html">Home</a>
+      <a href="update-profile.html">Profile</a>
+      <button id="darkToggle">🌙</button>
+    </nav>
+  </header>
+ <h1 id="back"><a href="update-profile.html">←</a> Wallet</h1>
+  <div class="wallet-page">
+    <div id="walletContent">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span></span>
+        <a href="deposit.html" class="add-money-btn">⊕ Add Money</a>
+      </div>
+      <div class="balance-card" id="balanceCard">
+        <div>
+          <div class="label">Available Balance</div>
+          <div class="amount" id="balanceAmount">GH₵ 0.00</div>
+        </div>
+      </div>
+      <p class="section-title">Deposit via</p>
+      <div class="payment-methods">
+        <a href="deposit.html?method=mobile" class="payment-option" style="text-decoration:none;color:inherit;">
+          <span class="icon">📱</span>
+          <div class="name">Mobile Money</div>
+        </a>
+        <a href="deposit.html?method=card" class="payment-option" style="text-decoration:none;color:inherit;">
+          <span class="icon">💳</span>
+          <div class="name">Card</div>
+        </a>
+      </div>
+      <p class="withdrawal-note" style="margin-top:16px;padding:12px;background:#fff3cd;border-radius:8px;font-size:0.9rem;">For withdrawal of funds, please <a href="contact-us.html">contact support</a>.</p>
+      <div class="redeem-section" style="margin-top:24px;padding:16px;background:#f0fdf4;border-radius:12px;border:1px solid #86efac;">
+        <p style="margin:0 0 12px;font-weight:600;">Redeem Coupon (GH₵50)</p>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="redeemCodeInput" placeholder="Enter coupon code" style="flex:1;padding:12px;border:2px solid #ddd;border-radius:8px;">
+          <button id="redeemCouponBtn" style="padding:12px 20px;background:#22c55e;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;">Redeem</button>
+        </div>
+        <p id="redeemMessage" style="margin:8px 0 0;font-size:0.9rem;"></p>
+      </div>
+      <p style="margin-top:24px;font-size:0.9rem;color:#666;">Use your balance to pay for orders at checkout.</p>
+    </div>
+    <div id="authRequired" style="display:none;" class="auth-required">
+      <p>Please <a href="home.html">sign in</a> to view your wallet.</p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const user = JSON.parse(localStorage.getItem("jabalUser") || "null");
+      if (!user) {
+        document.getElementById("walletContent").style.display = "none";
+        document.getElementById("authRequired").style.display = "block";
+        return;
+      }
+
+      function balanceKey() {
+        return user?.id ? `jabalBalance_${user.id}` : "jabalBalance_guest";
+      }
+      function getBalance() {
+        return Number(localStorage.getItem(balanceKey()) || 0);
+      }
+      function setBalance(v) {
+        localStorage.setItem(balanceKey(), Number(v).toFixed(2));
+      }
+
+      function updateBalanceUI() {
+        const bal = getBalance();
+        document.getElementById("balanceAmount").textContent = bal.toFixed(2);
+      }
+
+      updateBalanceUI();
+
+      document
+        .getElementById("redeemCouponBtn")
+        ?.addEventListener("click", () => {
+          const input = document.getElementById("redeemCodeInput");
+          const msgEl = document.getElementById("redeemMessage");
+          const code = input?.value?.trim().toUpperCase();
+          if (!code) {
+            msgEl.textContent = "Enter a coupon code.";
+            msgEl.style.color = "#dc2626";
+            return;
+          }
+          const coupons = JSON.parse(localStorage.getItem("jabalCoupons") || "[]");
+          const c = coupons.find(x => x.code === code);
+          if (!c) {
+            msgEl.textContent = "Invalid or already used coupon.";
+            msgEl.style.color = "#dc2626";
+            return;
+          }
+          const credit = c.value || 50;
+          setBalance(getBalance() + credit);
+          msgEl.textContent =
+            "Coupon redeemed! GH₵" + credit.toFixed(2) + " added to your wallet.";
+          msgEl.style.color = "#22c55e";
+          if (input) input.value = "";
+          updateBalanceUI();
+        });
+    });
+  </script>
+</body>
+</html>

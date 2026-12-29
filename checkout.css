@@ -1,0 +1,93 @@
+/* Glass checkout. Explicit colors in both themes so titles never disappear. */
+.checkout-modal {
+  background: rgba(40, 10, 16, 0.35);
+  backdrop-filter: blur(8px);
+}
+.checkout-content,
+.checkout-redesign,
+.checkout-single-page {
+  width: min(540px, 94vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 28px 26px 22px;
+  border-radius: 24px;
+  color: #1c1416;
+  background: rgba(255, 248, 246, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 24px 60px rgba(80, 10, 20, 0.18);
+  backdrop-filter: blur(18px);
+}
+.checkout-content::before,
+.checkout-content::after { opacity: 0.18; }
+.checkout-title,
+.checkout-content h2,
+#header {
+  margin: 0 0 16px;
+  color: #9f1239;
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+.close-checkout {
+  color: #1c1416;
+  background: rgba(255, 255, 255, 0.7);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+.checkout-order-summary,
+.checkout-totals {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(196, 30, 58, 0.15);
+  color: #1c1416;
+}
+.checkout-content input,
+.checkout-content select {
+  background: rgba(255, 255, 255, 0.8);
+  color: #1c1416;
+  border: 1px solid rgba(28, 20, 22, 0.15);
+}
+.checkout-content h3,
+.checkout-row,
+.payment-opt { color: #1c1416; }
+.pay-now-btn {
+  background: #9f1239;
+  color: #fff;
+  border-radius: 14px;
+}
+
+body.dark .checkout-content,
+body.dark .checkout-redesign,
+body.dark .checkout-single-page {
+  background: rgba(32, 18, 24, 0.88);
+  color: #f8efe9;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+body.dark .checkout-title,
+body.dark .checkout-content h2,
+body.dark #header,
+body.dark .close-checkout,
+body.dark .checkout-content h3,
+body.dark .checkout-row,
+body.dark .payment-opt {
+  color: #f8efe9;
+}
+body.dark .close-checkout { background: rgba(255, 255, 255, 0.08); }
+body.dark .checkout-order-summary,
+body.dark .checkout-totals {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8efe9;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+body.dark .checkout-content input,
+body.dark .checkout-content select {
+  background: rgba(0, 0, 0, 0.25);
+  color: #f8efe9;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+body.dark .checkout-total-row,
+body.dark #checkoutTotal { color: #fecdd3; }

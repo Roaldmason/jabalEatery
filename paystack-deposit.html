@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pay with Paystack — Jabal Eatery</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="liquid.css">
+  <script src="shared.js"></script>
+  <style>
+    .confirm-page { max-width: 420px; margin: 40px auto; padding: 0 20px 60px; }
+    .confirm-card { background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+    body.dark .confirm-card { background: #1e2230; }
+    .confirm-card h2 { font-size: 1.3rem; margin-bottom: 6px; }
+    .amount-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 99px; font-size: 1rem; font-weight: 700; color: #16a34a; margin: 12px 0 20px; }
+    body.dark .amount-badge { background: #1a2a1e; border-color: #166534; }
+    .detail-info { font-size: 0.88rem; color: #6b7280; margin-bottom: 20px; line-height: 1.6; }
+    .field-group { margin-bottom: 14px; }
+    .field-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; margin-bottom: 5px; display: block; }
+    .field-input { width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 10px; font-size: 0.9rem; font-family: inherit; transition: border-color .2s; background: #fff; }
+    body.dark .field-input { background: #2a2f42; border-color: #374151; color: #f9fafb; }
+    .field-input:focus { outline: none; border-color: #16a34a; }
+    .field-input:disabled { opacity: .5; cursor: not-allowed; background: #f9fafb; }
+    .field-note { font-size: 0.72rem; color: #9ca3af; margin-top: 4px; }
+    .confirm-actions { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .primary-btn { padding: 14px; border: none; border-radius: 12px; background: #16a34a; color: #fff; font-weight: 700; cursor: pointer; font-size: 0.95rem; font-family: inherit; transition: background .2s; }
+    .primary-btn:hover { background: #15803d; }
+    .secondary-btn { padding: 10px; border: none; border-radius: 10px; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.88rem; font-family: inherit; }
+    .secondary-btn:hover { color: #374151; }
+    .error-msg { color: #ef4444; font-size: 0.82rem; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <h2 id="logo"><a href="home.html">JABAL EATERY 🍴</a></h2>
+    <nav><a href="deposit.html" style="text-decoration:none;color:inherit;">← Back</a></nav>
+  </header>
+  <div class="confirm-page">
+    <div class="confirm-card">
+      <h2>📱 Mobile Money Payment</h2>
+      <div class="amount-badge">GH₵ <span id="amountText">0.00</span></div>
+      <p class="detail-info">Confirm your details below. You'll be redirected to Paystack's secure page to complete your mobile money payment.</p>
+
+      <div class="field-group">
+        <label class="field-label">Full Name</label>
+        <input type="text" id="payerName" class="field-input" placeholder="Your name">
+        <div class="error-msg" id="nameError" style="display:none;"></div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Mobile Money Number</label>
+        <input type="tel" id="payerPhone" class="field-input" placeholder="0XXXXXXXXX" maxlength="10">
+        <div class="error-msg" id="phoneError" style="display:none;"></div>
+        <div class="field-note">Enter the number linked to your mobile wallet</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Email (cannot be changed)</label>
+        <input type="email" id="payerEmail" class="field-input" disabled>
+        <div class="field-note">Linked to your account</div>
+      </div>
+
+      <div class="confirm-actions">
+        <button id="goPaystack" class="primary-btn">Pay GH₵ <span id="btnAmount">0.00</span> with Paystack →</button>
+        <div id="paystackNote" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;font-size:0.82rem;color:#166534;text-align:center;">
+          ✅ Paystack page opened. Complete payment there, then click confirm below.
+        </div>
+        <button id="confirmPaid" class="primary-btn" style="background:#111827;display:none;">✅ I've Completed Payment</button>
+        <button id="cancelDeposit" class="secondary-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const pendingRaw = localStorage.getItem("jabalPendingDeposit");
+      if (!pendingRaw) { alert("No pending deposit found."); window.location.href = "wallet.html"; return; }
+      const pending = JSON.parse(pendingRaw);
+      const amount = Number(pending.amount || 0);
+      document.getElementById("amountText").textContent = amount.toFixed(2);
+      document.getElementById("btnAmount").textContent = amount.toFixed(2);
+
+      const user = JSON.parse(localStorage.getItem("jabalUser") || "null");
+      if (user) {
+        document.getElementById("payerName").value = user.name || "";
+        document.getElementById("payerPhone").value = user.phone || "";
+        document.getElementById("payerEmail").value = user.email || "";
+      }
+
+      function validateAndGetData() {
+        const name = document.getElementById("payerName").value.trim();
+        const phone = document.getElementById("payerPhone").value.trim();
+        let valid = true;
+        document.getElementById("nameError").style.display = "none";
+        document.getElementById("phoneError").style.display = "none";
+
+        if (!name) { document.getElementById("nameError").textContent = "Name is required."; document.getElementById("nameError").style.display = "block"; valid = false; }
+        if (!phone) { document.getElementById("phoneError").textContent = "Phone number is required."; document.getElementById("phoneError").style.display = "block"; valid = false; }
+        else if (!/^0[0-9]{9}$/.test(phone)) { document.getElementById("phoneError").textContent = "Enter a valid 10-digit number starting with 0."; document.getElementById("phoneError").style.display = "block"; valid = false; }
+        else {
+          // Check if number is already registered to another user (different from current)
+          const users = JSON.parse(localStorage.getItem("jabalUsers") || "[]");
+          const conflict = users.find(u => u.phone === phone && u.id !== (user?.id));
+          if (conflict) { document.getElementById("phoneError").textContent = "This number is already registered to another account."; document.getElementById("phoneError").style.display = "block"; valid = false; }
+        }
+        if (!valid) return null;
+        return { name, phone };
+      }
+
+      function getPaystackLink() {
+        return JSON.parse(localStorage.getItem("jabalPricing") || "{}").paystackLink || "https://paystack.shop/pay/paymentsuraj";
+      }
+      function balanceKey(uid) { return uid ? "jabalBalance_" + uid : "jabalBalance_guest"; }
+      function historyKey(uid) { return uid ? "jabalBalanceHistory_" + uid : "jabalBalanceHistory_guest"; }
+      function getBalance(uid) { return Number(localStorage.getItem(balanceKey(uid)) || 0); }
+      function setBalance(uid, v) { localStorage.setItem(balanceKey(uid), Number(v).toFixed(2)); }
+      function addHistory(uid, amt) {
+        const k = historyKey(uid);
+        const list = JSON.parse(localStorage.getItem(k) || "[]");
+        list.unshift({ type:"deposit", amount:Number(amt), date:new Date().toISOString() });
+        localStorage.setItem(k, JSON.stringify(list.slice(0,50)));
+      }
+
+      document.getElementById("goPaystack").onclick = () => {
+        const data = validateAndGetData(); if (!data) return;
+        // Update user details if changed
+        if (user && (data.name !== user.name || data.phone !== user.phone)) {
+          const users = JSON.parse(localStorage.getItem("jabalUsers") || "[]");
+          const idx = users.findIndex(u => u.id === user.id);
+          if (idx >= 0) { users[idx].name = data.name; users[idx].phone = data.phone; localStorage.setItem("jabalUsers", JSON.stringify(users)); }
+          const updated = { ...user, name: data.name, phone: data.phone };
+          localStorage.setItem("jabalUser", JSON.stringify(updated));
+        }
+        window.open(getPaystackLink(), "_blank");
+        // Mark that user has visited Paystack
+        sessionStorage.setItem("jabalPaystackVisited", "1");
+        confirmPaidBtn.style.display = "block";
+        confirmPaidBtn.style.opacity = "1";
+        document.getElementById("paystackNote").style.display = "block";
+      };
+
+      const confirmPaidBtn = document.getElementById("confirmPaid");
+      // Hide confirm button until Paystack has been visited
+      confirmPaidBtn.style.display = "none";
+
+      confirmPaidBtn.onclick = () => {
+        if (!sessionStorage.getItem("jabalPaystackVisited")) {
+          alert("Please click 'Pay with Paystack' and complete your payment first before confirming.");
+          return;
+        }
+        const data = validateAndGetData(); if (!data) return;
+        if (!pending.userId || !amount) { alert("Unable to confirm this deposit."); return; }
+        if (!confirm("Please confirm: You have successfully completed the GH₵" + amount.toFixed(2) + " payment on Paystack. Continue?")) return;
+        const newBal = getBalance(pending.userId) + amount;
+        setBalance(pending.userId, newBal);
+        addHistory(pending.userId, amount);
+        localStorage.removeItem("jabalPendingDeposit");
+        sessionStorage.removeItem("jabalPaystackVisited");
+        alert("✅ Payment confirmed! GH₵" + amount.toFixed(2) + " has been credited to your wallet.");
+        window.location.href = "wallet.html";
+      };
+
+      document.getElementById("cancelDeposit").onclick = () => {
+        localStorage.removeItem("jabalPendingDeposit");
+        window.location.href = "deposit.html";
+      };
+    });
+  </script>
+</body>
+</html>
