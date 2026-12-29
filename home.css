@@ -24,8 +24,9 @@ header, .main-header {
 .navigate {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 22px;
     flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
 .hamburger-btn {
@@ -49,7 +50,7 @@ header, .main-header {
     gap: 12px;
     display: none;
   }
-  .header-nav.open {
+  .navigate.open, .header-nav.open {
     display: flex;
   }
   .hamburger-btn {
@@ -62,8 +63,12 @@ header, .main-header {
     text-decoration: none;
     color: #333;
     font-size: 20px;
-    margin-right: 30px;
+    margin-right: 0;
+    line-height: 1.2;
+    white-space: nowrap;
 }
+body.dark .navigate a { color: #f5f5f5; }
+.navigate a:hover { color: red; }
 #logo a{
     text-decoration: none;
     color: black;
@@ -109,19 +114,26 @@ body.dark .floating-cart{
     margin-left:-4px;
 }
 .user-profile{
-    position: absolute;
-     margin-top: -40px;
-     margin-left: 70px;
-     font-size: 10px;
-
+    /* Inline with the rest of the nav (was position:absolute / negative margins,
+       which floated the avatar over the header). */
+    position: relative;
+    margin: 0;
+    font-size: 10px;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
 }
+
+/* Profile icon only after login / signup */
+.user-profile { display: none; }
+body.jabal-logged-in .user-profile { display: inline-flex; }
 
 /* User Balance - shown when logged in */
 .user-balance {
     padding: 10px 16px;
     border-radius: 8px;
     font-weight: 700;
-    margin-left: 50px;
+    margin-left: 0;
     font-size: 14px;
     cursor: pointer;
     transition: all 0.2s;
@@ -146,13 +158,13 @@ body.dark .floating-cart{
 }
 .balance-modal.active { display: flex; }
 .balance-modal-content {
-    background: radial-gradient(circle at top right, #ffe6ea 0%, #ffffff 55%);
+    background: radial-gradient(circle at top right, rgba(255,0,0,.10) 0%, #ffffff 55%);
     padding: 28px;
     border-radius: 20px;
     min-width: 320px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 20px 50px rgba(196, 30, 58, 0.15);
+    box-shadow: 0 20px 50px rgba(255,0,0, 0.15);
 }
  .balance-modal-content::before,
  .balance-modal-content::after {
@@ -166,12 +178,12 @@ body.dark .floating-cart{
     z-index: 0;
  }
  .balance-modal-content::before {
-    background: radial-gradient(circle, #ffb3c0 0%, #ff5c7c 65%);
+    background: radial-gradient(circle, rgba(255,0,0,.28) 0%, #ff0000 65%);
     top: -70px;
     right: -60px;
  }
  .balance-modal-content::after {
-    background: radial-gradient(circle, #ffd6de 0%, #ff7a92 70%);
+    background: radial-gradient(circle, rgba(255,0,0,.12) 0%, #ff0000 70%);
     bottom: -80px;
     left: -60px;
  }
@@ -195,7 +207,7 @@ body.dark .balance-modal-content { background: #1e1e1e; }
     font-weight: 600;
     cursor: pointer;
 }
-.balance-action-btn:hover { background: #a01830; opacity: 0.95; }
+.balance-action-btn:hover { background: #ff0000; opacity: 0.95; }
 .balance-form input { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 2px solid #ddd; box-sizing: border-box; }
 .balance-submit { width: 100%; padding: 12px; background: #ff0000; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 .balance-hint { font-size: 12px; color: #888; margin-top: 12px; }
@@ -205,8 +217,8 @@ body.dark .balance-modal-content { background: #1e1e1e; }
     z-index: 1;
 }
 .balance-history {
-    background: #fff7f8;
-    border: 1px solid #f1c4ce;
+    background: rgba(255,0,0,.04);
+    border: 1px solid rgba(255,0,0,.18);
     border-radius: 12px;
     padding: 12px;
     max-height: 180px;
@@ -217,11 +229,11 @@ body.dark .balance-modal-content { background: #1e1e1e; }
     grid-template-columns: 1fr auto;
     gap: 6px 10px;
     padding: 10px 8px;
-    border-bottom: 1px dashed #f0c5ce;
+    border-bottom: 1px dashed rgba(255,0,0,.18);
     font-size: 13px;
 }
 .balance-history-item:last-child { border-bottom: none; }
-.balance-history-type.deposit { color: #0f9d58; font-weight: 700; text-transform: capitalize; }
+.balance-history-type.deposit { color: #ff0000; font-weight: 700; text-transform: capitalize; }
 .balance-history-type.withdraw { color: #ff0000; font-weight: 700; text-transform: capitalize; }
 .balance-history-amount { font-weight: 700; }
 .balance-history-date { grid-column: 1 / -1; color: #777; font-size: 11px; }
@@ -239,13 +251,13 @@ body.dark .balance-modal-content { background: #1e1e1e; }
     max-height: 180px;
     overflow-y: auto;
     margin-bottom: 16px;
-    border: 1px solid #f1c4ce;
+    border: 1px solid rgba(255,0,0,.18);
     border-radius: 12px;
     padding: 12px;
-    background: #fffafc;
+    background: rgba(255,0,0,.03);
 }
 .checkout-order-summary > div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
-.checkout-totals { background: #fff5f6; padding: 16px; border-radius: 12px; margin: 16px 0; border: 1px solid #f2c7d0; }
+.checkout-totals { background: rgba(255,0,0,.06); padding: 16px; border-radius: 12px; margin: 16px 0; border: 1px solid rgba(255,0,0,.18); }
 body.dark .checkout-totals { background: #2a2a2a; }
 .checkout-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
 .checkout-total-row { font-size: 18px; margin-top: 10px; padding-top: 10px; border-top: 2px solid #ff0000; color: #ff0000; }
@@ -254,7 +266,7 @@ body.dark .checkout-totals { background: #2a2a2a; }
 .search-results-banner {
     display: none;
     padding: 8px 16px;
-    background: #fff5f6;
+    background: rgba(255,0,0,.06);
     border: 1px solid #ff0000;
     border-radius: 8px;
     margin: 12px 8%;
@@ -263,7 +275,7 @@ body.dark .checkout-totals { background: #2a2a2a; }
     color: #ff0000;
 }
 .search-results-banner.visible { display: block; }
-body.dark .search-results-banner { background: #2a1a1a; border-color: #ff0000; }
+body.dark .search-results-banner { background: #1e1e1e; border-color: #ff0000; }
 
 .user-profiler{
     position: absolute;
@@ -276,10 +288,13 @@ body.dark .search-results-banner { background: #2a1a1a; border-color: #ff0000; }
     color: #333;
     position: relative;
     margin-right: 0;
-    font-size: 16px;
+    font-size: 20px;
     text-decoration: none;
     font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
 }
+body.dark .navigate a { color: #f5f5f5; }
 
 
 .navigate a::after{
@@ -288,7 +303,7 @@ body.dark .search-results-banner { background: #2a1a1a; border-color: #ff0000; }
     width: 100%;
     bottom: -5px;
     height: 3px;
-    background-color: black;
+    background-color: #ff0000;
     border-radius: 5px;
     left: 0;
     transform: scaleX(0);
@@ -319,7 +334,7 @@ body.dark .signin-btn{
     top: 95%;
     height: 3px;
     transform-origin: center;
-    background-color: white;
+    background-color: #ff0000;
     border-radius: 5px;
     left: 0;
     transition:  0.3s;
@@ -329,7 +344,6 @@ width: 100%;
 }
 .navigate a:hover::after{
     transform: scaleX(1);
-    color: black;
 }
 .hero-section{
     background: url('images/delicious-chicken-rolls-stuffed-with-cheese-spinach-wrapped-strips-bacon-top-view\ \(1\).jpg');
@@ -697,7 +711,7 @@ html{
 }
 
 .stars{
-    color: #ffc107;
+    color: #ff0000;
     font-size: 18px;
     margin-bottom: 15px;
 }
@@ -905,12 +919,12 @@ body.dark .customer span{
     z-index: 0;
  }
  .checkout-content::before {
-    background: radial-gradient(circle, #ff7a92 0%, #ffb4c3 65%);
+    background: radial-gradient(circle, #ff0000 0%, rgba(255,0,0,.28) 65%);
     top: -90px;
     right: -80px;
  }
  .checkout-content::after {
-    background: radial-gradient(circle, #ffd1da 0%, #ff6b84 70%);
+    background: radial-gradient(circle, rgba(255,0,0,.16) 0%, #ff0000 70%);
     bottom: -120px;
     left: -90px;
  }
@@ -1141,7 +1155,7 @@ body.dark #productSearch {
 }
 .payment-opt:hover, .payment-options label:hover {
     border-color: red;
-    background: #fff5f5;
+    background: rgba(255,0,0,.06);
 }
 .coupon-section {
     display: flex;
@@ -1159,7 +1173,7 @@ body.dark #productSearch {
 }
 .coupon-btn {
     padding: 10px 20px;
-    background: #5B9BD5;
+    background: #ff0000;
     color: white;
     border: none;
     border-radius: 8px;
@@ -1294,25 +1308,30 @@ body.dark .cart-item {
 
 
 .user-profile {
-  position: absolute;
-  top: 20px;
-  right: 20px;
+  position: relative;
+  top: auto;
+  right: auto;
+  margin: 0;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
 }
 
+/* Profile icon only after login / signup */
+body:not(.jabal-logged-in) .user-profile { display: none; }
+
 .profile-pic {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #ff6b6b;
+  background: red;
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: bold;
-  font-size: 18px;
+  font-size: 16px;
   transition: transform 0.2s;
   overflow: hidden;
 }
@@ -1344,7 +1363,7 @@ body.dark .cart-item {
 }
 
 .profile-menu li:hover {
-  background-color: #ffefef;
+  background-color: rgba(255,0,0,.07);
 }
 
 
@@ -1372,7 +1391,7 @@ body.dark .cart-item {
     flex: 1;
     padding: 16px 0;
     border: none;
-    background: #f8f8f8;
+    background: #f5f5f5;
     cursor: pointer;
     font-weight: 600;
     font-size: 16px;
@@ -1659,22 +1678,23 @@ body.dark .section-title {
 
 /* Notification Types */
 .notification.success {
-    background: linear-gradient(135deg, #4CAF50, #45a049);
+    background: #ff0000;
 }
 
 .notification.warning {
-    background: linear-gradient(135deg, #ff9800, #f57c00);
+    background: #ff0000;
 }
 
 .notification.info {
-    background: linear-gradient(135deg, #2196F3, #1976D2);
+    background: #ff0000;
 }
 
 /* User Profile Enhancement */
 .user-profile {
     position: relative;
-    margin-right: 15px;
+    margin-right: 0;
 }
+body:not(.jabal-logged-in) .user-profile { display: none; }
 
 .profile-pic {
     width: 40px;
@@ -1846,9 +1866,11 @@ body.dark .checkout-content h3 {
 /* User profile styling - keep minimal to match your theme */
 .user-profile {
     position: relative;
-    display: inline-block;
-    margin-right: 15px;
+    display: inline-flex;
+    align-items: center;
+    margin-right: 0;
 }
+body:not(.jabal-logged-in) .user-profile { display: none; }
 
 .profile-menu {
     position: absolute;

@@ -61,12 +61,28 @@
     }
   });
 
-  /* ---------- Back button ---------- */
+  /* ---------- Back button: EXACTLY ONE per page ----------
+     Any pre-existing back control (.back-link / .jabal-back-btn /
+     .settings-back) counts, so nothing is ever injected next to it.
+     Extra ones are removed — the item page used to show two.        */
+  var BACK_SELECTOR = ".jabal-back-btn, .back-link, .settings-back";
+  function existingBackControls(root) {
+    return (root || document).querySelectorAll(BACK_SELECTOR);
+  }
+  function pruneBackButtons(root) {
+    var list = existingBackControls(root);
+    for (var i = 1; i < list.length; i++) {
+      // keep the first (top-most) back control, drop the duplicates
+      if (list[i].getAttribute("data-jabal-injected") === "1") list[i].remove();
+      else list[i].style.display = "none";
+    }
+  }
   function addBackButton(targetId, href) {
     var t = targetId ? $(targetId) : document.querySelector(".product-detail-main, .favorites-page, .wallet-page");
-    if (!t || t.querySelector(".jabal-back-btn")) return;
+    if (!t || existingBackControls(t).length) return;
     var a = document.createElement(href ? "a" : "button");
     a.className = "jabal-back-btn"; a.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Back';
+    a.setAttribute("data-jabal-injected", "1");
     if (href) a.href = href; else a.type = "button";
     a.addEventListener("click", function (e) { if (!href) { e.preventDefault(); if (history.length > 1) history.back(); else location.href = "home.html"; } });
     t.insertBefore(a, t.firstChild);
@@ -74,21 +90,36 @@
   }
   document.addEventListener("DOMContentLoaded", function () {
     var p = location.pathname;
-    // product-detail already has its own "Back to Menu" link — do not add a second one.
     if (/favorites/.test(p)) addBackButton(null, "home.html");          // replaces the removed Home tab
     if (/wallet|order-history|update-profile|checkout/.test(p)) {
       var hdr = document.querySelector(".main-header nav, .main-header .navigate, .ck-topnav, .wallet-topnav");
-      if (hdr && !hdr.querySelector(".jabal-back-btn")) {
+      // never inject a second back control: count anything already on the page
+      var pageAlreadyHasBack = false;
+      document.querySelectorAll(BACK_SELECTOR).forEach(function (el) {
+        if (!el.closest("header")) pageAlreadyHasBack = true;   // one in the page body
+      });
+      if (document.querySelector("header " + BACK_SELECTOR)) pageAlreadyHasBack = true;
+      if (hdr && !pageAlreadyHasBack) {
         var a = document.createElement("a"); a.className = "jabal-back-btn"; a.href = "home.html";
+        a.setAttribute("data-jabal-injected", "1");
         a.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Back'; hdr.insertBefore(a, hdr.firstChild);
       }
     }
+    // item detail page: header nav links + a single in-page back link only
+    if (/product-detail/.test(p)) {
+      var dupes = document.querySelectorAll(".jabal-back-btn");
+      for (var i = 0; i < dupes.length; i++) dupes[i].remove();
+      var links = document.querySelectorAll(".back-link");
+      for (var j = 1; j < links.length; j++) links[j].remove();
+    }
+    pruneBackButtons(document);
   });
 
   /* ---------- Profile/balance pills: only after login/signup ---------- */
   function syncLoginPills() {
-    var logged = false;
-    try { logged = !!JSON.parse(localStorage.getItem("jabalUser") || "null"); } catch (e) {}
+    var user = null;
+    try { user = JSON.parse(localStorage.getItem("jabalUser") || "null"); } catch (e) {}
+    var logged = !!user;
     document.body.classList.toggle("jabal-logged-in", logged);
     ["userBalance"].forEach(function (id) {
       var el = $(id); if (!el) return;
@@ -97,6 +128,25 @@
     });
     var prof = $("userProfile");
     if (prof && !logged) prof.style.display = "none";
+    // Avatar content: photo when the account has one, otherwise initials.
+    var pic = $("profilePic");
+    if (pic && logged) {
+      var want = (user.name || user.email || "U").trim();
+      var initials = want.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
+      if (user.photo || user.photoURL) {
+        if (!pic.querySelector("img")) {
+          pic.textContent = "";
+          var img = document.createElement("img");
+          img.src = user.photo || user.photoURL;
+          img.alt = user.name || "You";
+          img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;";
+          img.onerror = function () { pic.textContent = initials; };
+          pic.appendChild(img);
+        }
+      } else if (!pic.querySelector("img") && pic.textContent.trim() !== initials) {
+        pic.textContent = initials;
+      }
+    }
   }
   document.addEventListener("DOMContentLoaded", function () {
     syncLoginPills();
@@ -104,6 +154,27 @@
     window.addEventListener("storage", syncLoginPills);
   });
   window.addEventListener("jabalCartUpdated", syncLoginPills);
+
+  /* ---------- Auth modal: freeze the page so NO scrollbar shows on signup ---------- */
+  function authIsOpen() {
+    var m = $("authModal");
+    if (!m) return false;
+    var st = m.style.display;
+    return st === "block" || st === "flex";
+  }
+  function syncAuthScroll() {
+    var open = authIsOpen();
+    document.body.classList.toggle("auth-open", open);
+    var overlay = $("authOverlay");
+    if (overlay && open) overlay.style.overflow = "hidden";
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var m = $("authModal");
+    if (!m) return;
+    syncAuthScroll();
+    // the modal is shown by setting an inline style, so watch for that
+    new MutationObserver(syncAuthScroll).observe(m, { attributes: true, attributeFilter: ["style", "class"] });
+  });
 
   /* ---------- Cart button: guarantee it exists in the header ---------- */
   document.addEventListener("DOMContentLoaded", function () {
@@ -117,7 +188,26 @@
       hdrNav.insertBefore(pill, anchor);
       pill.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); var sb = $("cartSidebar"); if (sb) sb.classList.add("active"); });
     }
+    relocateCartPill();
   });
+
+  /* On narrow screens the nav collapses behind the hamburger. The cart pill is
+     a child of that nav, so it disappeared with it — this moves the pill up into
+     the header bar itself so it stays visible, and back again on wide screens. */
+  function relocateCartPill() {
+    var header = document.querySelector(".main-header, header.main-header");
+    if (!header) return;
+    var nav = header.querySelector("nav, .navigate, #mainNav");
+    var pill = document.getElementById("cartIcon") || header.querySelector(".floating-cart");
+    if (!nav || !pill) return;
+    var narrow = window.matchMedia("(max-width: 640px)").matches;
+    if (narrow && pill.parentElement !== header) header.appendChild(pill);
+    else if (!narrow && pill.parentElement === header) {
+      var anchor = nav.querySelector("#signin, .signin-btn, #userProfile, #darkToggle") || nav.firstChild;
+      nav.insertBefore(pill, anchor);
+    }
+  }
+  window.addEventListener("resize", relocateCartPill);
 
   /* ---------- Order history: remove balance pill ---------- */
   document.addEventListener("DOMContentLoaded", function () {

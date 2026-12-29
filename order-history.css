@@ -201,43 +201,43 @@ body.dark .floating-cart{
     body.dark .delivery-step::before { background: #444; }
     .delivery-step:first-child::before { left: 50%; width: 50%; }
     .delivery-step:last-child::before { width: 50%; left: 0; }
-    .delivery-step.active::before { background: #5B9BD5; }
-    .delivery-step.done::before { background: #4CAF50; }
+    .delivery-step.active::before { background: #ff0000; }
+    .delivery-step.done::before { background: #ff0000; }
     .delivery-dot { width: 28px; height: 28px; border-radius: 50%; background: #e0e0e0; margin: 0 auto 8px; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; }
-    .delivery-step.active .delivery-dot { background: #5B9BD5; color: white; animation: pulse 2s infinite; }
-    .delivery-step.done .delivery-dot { background: #4CAF50; color: white; }
+    .delivery-step.active .delivery-dot { background: #ff0000; color: white; animation: pulse 2s infinite; }
+    .delivery-step.done .delivery-dot { background: #ff0000; color: white; }
     @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
     .delivery-step span { font-size: 12px; color: #666; }
     body.dark .delivery-step span { color: #aaa; }
-    .cancel-order-btn { padding: 8px 16px; background: #f44336; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; margin-top: 8px; }
-    .cancel-order-btn:hover { background: #d32f2f; }
+    .cancel-order-btn { padding: 8px 16px; background: #ff0000; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; margin-top: 8px; }
+    .cancel-order-btn:hover { background: #ff0000; }
     .cancel-order-btn:disabled { background: #999; cursor: not-allowed; }
-    .live-tracking-badge { font-size: 11px; color: #4CAF50; margin-top: 4px; }
-    .refund-msg { font-size: 12px; color: #4CAF50; padding: 8px; }
+    .live-tracking-badge { font-size: 11px; color: #ff0000; margin-top: 4px; }
+    .refund-msg { font-size: 12px; color: #ff0000; padding: 8px; }
     .receipt-btn { padding: 10px 15px; border-radius: 50%; border: none; background:green; color: #fff; cursor: pointer; margin: 8px 16px; }
-    .receipt-btn:hover { background: #374151; }
-    .review-block { padding: 12px 20px 16px; border-top: 1px dashed #e5e7eb; }
+    .receipt-btn:hover { background: #3d3d3d; }
+    .review-block { padding: 12px 20px 16px; border-top: 1px dashed #e6e6e6; }
     .review-stars { display: flex; gap: 4px; margin-bottom: 8px; }
-    .star-btn { font-size: 18px; border: none; background: transparent; cursor: pointer; color: #d1d5db; }
-    .star-btn.active { color: #facc15; }
-    .review-text { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #e5e7eb; box-sizing: border-box; margin-bottom: 8px; }
-    .review-save-btn { padding: 8px 14px; border-radius: 8px; border: none; background: #16a34a; color: #fff; font-size: 13px; cursor: pointer; }
+    .star-btn { font-size: 18px; border: none; background: transparent; cursor: pointer; color: #d6d6d6; }
+    .star-btn.active { color: #ff0000; }
+    .review-text { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #e6e6e6; box-sizing: border-box; margin-bottom: 8px; }
+    .review-save-btn { padding: 8px 14px; border-radius: 8px; border: none; background: #ff0000; color: #fff; font-size: 13px; cursor: pointer; }
 /* ---- Live tracking map (Leaflet) + layout centering ---- */
 .order-history-page { margin: 26px auto 60px; max-width: 760px; padding: 0 20px; }
 .track-map {
   height: 250px; border-radius: 16px; overflow: hidden;
-  margin: 4px 20px 0; border: 1px solid #f0d7dc; z-index: 0;
+  margin: 4px 20px 0; border: 1px solid rgba(255,0,0,.18); z-index: 0;
 }
-body.dark .track-map { border-color: #3a2b32; }
+body.dark .track-map { border-color: #3a3a3a; }
 .track-meta {
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px;
   padding: 10px 20px 2px; font-size: 13px; font-weight: 600;
 }
-.track-meta .eta { color: #15803d; }
-body.dark .track-meta .eta { color: #86efac; }
+.track-meta .eta { color: #ff0000; }
+body.dark .track-meta .eta { color: #ff0000; }
 .track-meta .dest { opacity: .65; font-weight: 500; }
 .pickup-note {
   margin: 4px 20px 0; padding: 12px 16px; border-radius: 12px;
-  background: #fff5f6; border: 1px dashed #e8a3b0; font-size: 14px; font-weight: 600;
+  background: rgba(255,0,0,.06); border: 1px dashed rgba(255,0,0,.20); font-size: 14px; font-weight: 600;
 }
-body.dark .pickup-note { background: #2e1f26; }
+body.dark .pickup-note { background: #2e2e2e; }

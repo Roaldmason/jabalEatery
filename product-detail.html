@@ -5,24 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Product - Jabal Eatery</title>
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" type="text/css" href="auth.css">
   <link rel="stylesheet" href="product-detail.css">
   <link rel="stylesheet" href="design-system.css">
+  <script src="https://kit.fontawesome.com/b68beafd59.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="liquid.css">
   <link rel="stylesheet" href="jabal-fix.css">
 </head>
 <body>
-  <header>
-    <h2 id="logo"><a href="home.html">JABAL EATERY 🍴</a></h2>
-    <nav class="navigate">
-      <a href="home.html">Home</a>
+  <!-- Same header as Home / Menu: logo left, nav inline right, cart pill inline -->
+  <header class="main-header">
+    <h2 id="logo"><a href="home.html">JABAL EATERY🍴</a></h2>
+    <nav class="navigate" id="mainNav">
       <a href="menu.html">Our Menu</a>
-      <div class="floating-cart" id="cartIcon">🛒 <span id="cartCount">0</span></div>
-      <button id="darkToggle">🌙</button>
+      <a href="contact-us.html">Contact Us</a>
+      <div class="floating-cart" id="cartIcon" title="View cart"><i class="fa-solid fa-cart-shopping"></i><span id="cartCount">0</span></div>
+      <!-- Profile icon only: it is revealed by CSS once the visitor has logged in -->
+      <div id="userProfile" class="user-profile" style="display:none;">
+        <div id="profilePic" class="profile-pic">U</div>
+        <ul id="profileMenu" class="profile-menu">
+          <li id="myOrders">My Orders<i class="fa-solid fa-box" id="order"></i></li>
+          <li id="walletLink">Payment &amp; Wallet<i class="fa-solid fa-wallet" id="wallet"></i></li>
+          <li id="favoritesLink">My Favorites<i class="fa-solid fa-bookmark" id="favorites"></i></li>
+          <li id="updateProfilePic">Settings<i class="fa-solid fa-gear" id="settings"></i></li>
+          <li id="logoutBtn">Logout<i class="fa-solid fa-right-from-bracket" id="logout"></i></li>
+        </ul>
+      </div>
+      <button id="darkToggle" aria-label="Toggle dark mode">🌙</button>
     </nav>
   </header>
 
   <main class="product-detail-main">
-    <a href="javascript:history.back()" class="back-link">← Back to Menu</a>
+    <!-- ONE back button only (the duplicated one was removed) -->
+    <a href="menu.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Menu</a>
+
     <div class="product-detail-card" id="productDetailCard">
       <div class="product-detail-image">
         <img id="productImage" src="" alt="Product">
@@ -32,9 +48,9 @@
         <p class="product-detail-desc" id="productDesc"></p>
         <h2 class="product-detail-price" id="productPrice">GH₵ 0</h2>
         <div class="quantity-selector">
-          <button type="button" id="qtyMinus">−</button>
+          <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
           <span id="quantity">1</span>
-          <button type="button" id="qtyPlus">+</button>
+          <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
         </div>
         <button class="add-to-cart-detail" id="addToCartDetail">Add to Cart</button>
       </div>
@@ -44,19 +60,20 @@
   <div class="cart-sidebar" id="cartSidebar">
     <div class="cart-header">
       <h2>Your Cart</h2>
-      <span id="closeCart">✖</span>
+      <span id="closeCart" style="cursor:pointer;">✖</span>
     </div>
     <div class="cart-items" id="cartItems"></div>
     <div class="cart-footer">
       <h3>Total: GH₵ <span id="cartTotal">0.00</span></h3>
-      <a href="menu.html" class="checkout-btn" style="display:inline-block;text-align:center;text-decoration:none;color:white;">Continue Shopping</a>
+      <a href="menu.html" class="checkout-btn" style="display:inline-block;text-align:center;text-decoration:none;color:#fff;">Continue Shopping</a>
       <button class="checkout-btn" id="checkoutBtn" style="margin-top:8px;width:100%;cursor:pointer;border:none;">Checkout</button>
     </div>
   </div>
   <div class="cart-overlay" id="cartOverlay"></div>
 
+  <script src="config.js"></script>
   <script src="shared.js"></script>
-  <script src="script.js"></script>
+  <script src="app-main.js"></script>
   <script>
     (function() {
       const params = new URLSearchParams(location.search);
@@ -67,20 +84,16 @@
 
       document.getElementById("productName").textContent = name || "Product";
       document.getElementById("productDesc").textContent = desc || "Delicious meal from Jabal Eatery.";
-      document.getElementById("productPrice").textContent = "GH₵ " + Number(price||0).toFixed(2);
+      document.getElementById("productPrice").textContent = "GH₵ " + Number(price || 0).toFixed(2);
       document.getElementById("productImage").src = image || "img/chocolate-frappuccino-table.jpg";
       document.getElementById("productImage").alt = name;
 
       let qty = 1;
       const qtyEl = document.getElementById("quantity");
-      const qtyMinus = document.getElementById("qtyMinus");
-      const qtyPlus = document.getElementById("qtyPlus");
-      const addBtn = document.getElementById("addToCartDetail");
+      document.getElementById("qtyMinus").addEventListener("click", () => { if (qty > 1) { qty--; qtyEl.textContent = qty; } });
+      document.getElementById("qtyPlus").addEventListener("click", () => { qty++; qtyEl.textContent = qty; });
 
-      qtyMinus.addEventListener("click", () => { if (qty > 1) { qty--; qtyEl.textContent = qty; } });
-      qtyPlus.addEventListener("click", () => { qty++; qtyEl.textContent = qty; });
-
-      addBtn.addEventListener("click", () => {
+      document.getElementById("addToCartDetail").addEventListener("click", () => {
         let cart = JSON.parse(localStorage.getItem("cart")) || [];
         const existing = cart.find(i => i.name === name);
         if (existing) existing.quantity += qty;

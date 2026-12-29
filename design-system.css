@@ -121,10 +121,10 @@ body.dark .floating-cart { color: #f5f5f5; background: #2a2a2a; }
   list-style: none;
   margin: 0; padding: 8px;
   background: #fff;
-  color: #1c1416;
-  border: 1px solid #f0d7dc;
+  color: #1c1c1c;
+  border: 1px solid rgba(255,0,0,.18);
   border-radius: 16px;
-  box-shadow: 0 18px 45px rgba(60,10,20,.18);
+  box-shadow: 0 18px 45px rgba(255,0,0,.18);
   z-index: 1200;
 }
 .profile-menu li {
@@ -133,11 +133,11 @@ body.dark .floating-cart { color: #f5f5f5; background: #2a2a2a; }
   border-radius: 10px;
   font-size: 14px; font-weight: 600;
   cursor: pointer;
-  color: #1c1416;
+  color: #1c1c1c;
 }
-.profile-menu li:hover { background: #fff5f6; }
+.profile-menu li:hover { background: rgba(255,0,0,.06); }
 .profile-menu li i { margin-left: auto; }
-.profile-menu li#logoutBtn { color: #b91c1c; }
+.profile-menu li#logoutBtn { color: #ff0000; }
 body.dark .profile-menu { background: #232323; color: #f5f5f5; border-color: #3a3a3a; }
 body.dark .profile-menu li { color: #f5f5f5; }
 body.dark .profile-menu li:hover { background: #2e2e2e; }
@@ -195,7 +195,7 @@ body.dark .profile-menu li#logoutBtn { color: #ff0000; }
   z-index: 900;
   padding: 10px 6%;
   gap: 8px;
-  box-shadow: 0 6px 18px rgba(60,10,20,.05);
+  box-shadow: 0 6px 18px rgba(255,0,0,.05);
 }
 .product-bar a { white-space: nowrap; }
 
@@ -243,7 +243,7 @@ body.dark .dessert h2::after { background: #ff0000; }
   border-radius: 50%;
   border: 1px solid rgba(28,20,22,.08);
   background: rgba(255,255,255,.92);
-  color: #6b7280;
+  color: #767676;
   display: inline-flex !important;
   align-items: center; justify-content: center;
   cursor: pointer;
@@ -256,7 +256,7 @@ body.dark .dessert h2::after { background: #ff0000; }
 .fav-bookmark-btn svg, .fav-heart-btn svg { display: block; }
 body.dark .fav-bookmark-btn, body.dark .fav-heart-btn {
   background: rgba(24,24,24,.88);
-  color: #e5e7eb;
+  color: #e6e6e6;
   border-color: rgba(255,255,255,.14);
 }
 body.dark .fav-bookmark-btn.saved, body.dark .fav-heart-btn.saved { color: #ff0000; }
@@ -277,14 +277,21 @@ body.dark .product-modal-content { background: #1e1e1e; color: #f5f5f5; }
 body.dark .product-modal-content h3,
 body.dark .product-modal-content p { color: #f5f5f5; }
 
-/* ---------- 5 · Auth modal: compact, NO scroll ---------- */
-.auth-modal { max-height: 100dvh; }
+/* ---------- 5 · Auth modal: compact, NO visible scrollbar ----------
+   overflow:hidden clipped the signup form on short screens; the modal now
+   scrolls if it must, but the scrollbar itself is hidden. */
+.auth-modal { max-height: 96dvh; overflow: hidden; }
 .auth-modal-body {
-  overflow: hidden !important;
-  max-height: 100dvh;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  max-height: 96dvh;
   padding: 20px 24px 16px;
   box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+.auth-modal-body::-webkit-scrollbar { width: 0; height: 0; display: none; }
+body.auth-open { overflow: hidden; }
 .auth-form h2, #welcome, #create { font-size: 1.3rem; margin-bottom: 12px; }
 .auth-modal .input-group { margin-bottom: 10px; }
 .auth-modal .input-group input[type="text"],
@@ -334,11 +341,11 @@ body.dark .product-modal-content p { color: #f5f5f5; }
   font-family: inherit; font-size: 13px; font-weight: 700;
   padding: 8px 10px; border-radius: 999px; cursor: pointer;
 }
-.auth-tabs button.active { background: #fff; color: #b91c1c; }
+.auth-tabs button.active { background: #fff; color: #ff0000; }
 .auth-mode-note { font-size: 12px; color: rgba(255,255,255,.55); margin: 2px 0 10px; }
 .auth-status { font-size: 13px; font-weight: 600; margin: 4px 0 8px; min-height: 16px; }
-.auth-status.error { color: #fecaca; }
-.auth-status.ok { color: #bbf7d0; }
+.auth-status.error { color: #fff; text-decoration: underline; }
+.auth-status.ok { color: #fff; }
 @media (max-height: 640px) {
   .auth-modal-body { padding: 14px 20px 12px; }
   .auth-modal .input-group { margin-bottom: 8px; }
@@ -353,7 +360,7 @@ body.dark .product-modal-content p { color: #f5f5f5; }
 /* Logout confirmation (built by auth-ui.js) */
 .logout-modal {
   position: fixed; inset: 0;
-  background: rgba(20,8,12,.55);
+  background: rgba(20,20,20,.55);
   backdrop-filter: blur(6px);
   z-index: 4000;
   display: none; align-items: center; justify-content: center;
@@ -361,7 +368,7 @@ body.dark .product-modal-content p { color: #f5f5f5; }
 }
 .logout-modal.active { display: flex; }
 .logout-card {
-  background: #fff; color: #1c1416;
+  background: #fff; color: #1c1c1c;
   width: min(380px, 94vw);
   border-radius: 22px;
   padding: 26px 24px 20px;
