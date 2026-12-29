@@ -27,20 +27,19 @@
   border-radius: 20px;
   box-shadow: 0 24px 80px rgba(0,0,0,.35);
   z-index: 2000;
-  background: linear-gradient(155deg, #c0392b 0%, #900 55%, #600 100%);
+  background: red;
   display: none;
   overflow: hidden;
 }
 
 .auth-modal-body {
-  padding: 28px 28px 24px;
-  max-height: 90vh;
+  padding: 24px 26px 20px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.2) transparent;
+  /* no scrollbar (request: remove the scroll bar in the signup page) */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.auth-modal-body::-webkit-scrollbar { width: 4px; }
-.auth-modal-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius:4px; }
+.auth-modal-body::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none; }
 
 /* ---------- Form ---------- */
 .auth-form {
@@ -101,7 +100,7 @@
   background: rgba(255,255,255,.17);
 }
 .input-group input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 30px #800 inset !important;
+  -webkit-box-shadow: 0 0 0 30px #ff0000 inset !important;
   -webkit-text-fill-color: #fff !important;
 }
 
@@ -109,8 +108,9 @@
 .referral-input-group { display: flex; align-items: center; gap: 8px; }
 .referral-input-group input { flex:1; }
 .referral-status { font-weight: 700; font-size: 1rem; }
-.referral-status.valid  { color: #4ade80; }
-.referral-status.invalid { color: #ff0000; }
+/* the modal is solid red, so its foreground is white — red text would vanish */
+.referral-status.valid  { color: #fff; }
+.referral-status.invalid { color: #fff; text-decoration: underline; }
 
 /* ---------- Checkbox ---------- */
 .auth-row { margin-bottom: 14px; }
@@ -136,7 +136,7 @@
   background: #fff;
   border: none;
   border-radius: 10px;
-  color: #b91c1c;
+  color: #ff0000;
   font-size: 0.9rem;
   font-weight: 800;
   cursor: pointer;
@@ -144,7 +144,7 @@
   font-family: inherit;
   margin-bottom: 10px;
 }
-.auth-btn:hover { background: #f8f8f8; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.auth-btn:hover { background: #f5f5f5; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,.2); }
 .auth-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
 /* ---------- Send OTP Button ---------- */
@@ -230,12 +230,12 @@
 #switch { color: rgba(255,255,255,.6); font-size: 0.81rem; }
 .auth-signup-btn, .auth-link-btn {
   background: none; border: none;
-  color: #ffc4c4; font-weight: 700;
+  color: rgba(255,255,255,.9); font-weight: 700;
   cursor: pointer; font-size: 0.81rem;
   font-family: inherit; text-decoration: underline; padding: 0 2px;
 }
 .auth-signup-btn:hover, .auth-link-btn:hover { color: #fff; }
-#goToSignup, #goToSignin { color: #ffc4c4; font-weight: 700; text-decoration: underline; }
+#goToSignup, #goToSignin { color: #fff; font-weight: 700; text-decoration: underline; }
 
 /* ---------- Helper text ---------- */
 .auth-subtitle { font-size: 0.79rem; color: rgba(255,255,255,.5); margin: -2px 0 14px; }
@@ -243,4 +243,48 @@
 #forgotPassword, #backToSignin { color: rgba(255,255,255,.65); text-decoration: underline; cursor: pointer; font-size: 0.79rem; display: block; margin-bottom: 10px; }
 
 /* ---------- Dark mode ---------- */
-body.dark .auth-modal { background: linear-gradient(155deg, #ff0000 0%, #450a0a 100%); }
+body.dark .auth-modal { background: red; }
+
+/* ============================================================
+   SIGNUP: no scrollbar — the form is compacted to fit the modal
+   ============================================================ */
+.auth-modal { max-height: none; }
+.auth-modal-body { max-height: 88vh; scrollbar-width: none; }
+.auth-modal-body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* hide the page scrollbar while the auth modal is open (toggled in jabal-fix.js) */
+body.auth-open { overflow: hidden; }
+
+.auth-form h2, #welcome, #create { font-size: 1.35rem; margin: 0 0 2px; }
+.auth-form .input-group { margin-bottom: 9px; }
+.auth-form .auth-row { margin-bottom: 9px; }
+.auth-form .divider { margin: 2px 0 8px; }
+.auth-form .auth-switch { margin: 2px 0 2px; font-size: .79rem; }
+.auth-form .auth-btn { padding: 11px; margin-bottom: 8px; }
+.auth-form .google-login-btn { padding: 9px; margin-bottom: 0; }
+.auth-form #sendOtpSignin { padding: 9px; margin-bottom: 8px; }
+
+/* two fields per row keeps the signup form short enough to avoid scrolling */
+.auth-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+.auth-row-2 .input-group { margin-bottom: 0; }
+.social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 8px; }
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.auth-tabs button {
+  flex: 1; padding: 9px; border-radius: 9px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.12); color: rgba(255,255,255,.8);
+  font-family: inherit; font-weight: 700; font-size: .82rem;
+}
+.auth-tabs button.active { background: #fff; color: red; border-color: #fff; }
+.auth-status { font-size: .78rem; color: rgba(255,255,255,.85); min-height: 0; margin: 0 0 6px; }
+.auth-mode-note { font-size: .72rem; color: rgba(255,255,255,.6); margin: -4px 0 8px; }
+
+@media (max-height: 720px) {
+  .auth-modal-body { padding: 18px 22px 16px; max-height: 92vh; }
+  .auth-form h2 { font-size: 1.2rem; }
+  .auth-form .input-group { margin-bottom: 7px; }
+  .auth-form input { padding: 9px 13px !important; }
+}
+@media (max-width: 460px) {
+  .auth-row-2, .social-row { grid-template-columns: 1fr; }
+}
