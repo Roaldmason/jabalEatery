@@ -242,40 +242,88 @@ document.addEventListener("DOMContentLoaded", () => {
     /* ---------- SEARCH ---------- */
     const noResultsBox = document.getElementById("noResults");
     const noResultsQuery = document.getElementById("noResultsQuery");
+    const searchBanner = document.getElementById("searchResultsBanner");
+
+    function updateSearchBanner(term, count) {
+      if (!searchBanner) return;
+      const clean = (term || "").trim();
+      if (!clean) {
+        searchBanner.classList.remove("visible");
+        searchBanner.textContent = "";
+        return;
+      }
+      const message = count
+        ? `Showing ${count} meal${count === 1 ? "" : "s"} for “${clean}”`
+        : `No meals found for “${clean}”`;
+      searchBanner.textContent = "";
+      const label = document.createElement("span");
+      label.textContent = message;
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.id = "searchClearBtn";
+      clearBtn.className = "search-clear-btn";
+      clearBtn.textContent = "Clear search";
+      clearBtn.addEventListener("click", () => resetProductView());
+      searchBanner.append(label, clearBtn);
+      searchBanner.classList.add("visible");
+    }
 
     function handleSearch(term) {
-      const t = term.toLowerCase().trim();
+      const clean = (term || "").trim();
+      const t = clean.toLowerCase();
       let visibleCount = 0;
 
       document.querySelectorAll(".product-details").forEach(card => {
         const title = card.querySelector("h2")?.textContent.toLowerCase() || "";
         const desc = card.querySelector(".subtitle")?.textContent.toLowerCase() || "";
+        const price = card.querySelector(".price")?.textContent.toLowerCase() || "";
         const category = (card.getAttribute("data-category") || "").toLowerCase();
-        const matches = !t || title.includes(t) || desc.includes(t) || category.includes(t);
+        const dataName = (card.getAttribute("data-name") || "").toLowerCase();
+        const dataDesc = (card.getAttribute("data-description") || "").toLowerCase();
+        const haystack = [title, desc, price, category, dataName, dataDesc];
+        const matches = !t || haystack.some(v => v.includes(t));
         card.style.display = matches ? "flex" : "none";
         if (matches) visibleCount++;
       });
 
-      // Hide/show each category's own heading based on whether it has any visible cards left
+      // Hide/show each wrapper and its own heading based on visible cards
       document.querySelectorAll(".product-wrapper").forEach(wrapper => {
-        const heading = wrapper.previousElementSibling;
         const cards = Array.from(wrapper.querySelectorAll(".product-details"));
-        const hasVisibleCard = cards.some(c => c.style.display === "flex");
-        const isEmptyWrapper = cards.length === 0;
-        const show = t ? hasVisibleCard : !isEmptyWrapper;
-        wrapper.style.display = show ? "" : "none";
-        if (heading && heading.classList && heading.classList.contains("dessert")) {
-          heading.style.display = show ? "" : "none";
+        const hasVisibleCard = cards.some(c => c.style.display !== "none");
+        wrapper.style.display = hasVisibleCard || (!t && cards.length > 0) ? "" : "none";
+        const heading = wrapper.previousElementSibling;
+        if (heading && heading.classList && (heading.classList.contains("dessert") || heading.classList.contains("section-title"))) {
+          heading.style.display = wrapper.style.display === "none" ? "none" : "";
         }
+      });
+      // Home page sections: hide the whole section when nothing inside matches
+      document.querySelectorAll(".product-section").forEach(section => {
+        const visible = Array.from(section.querySelectorAll(".product-wrapper")).some(
+          w => w.style.display !== "none"
+        );
+        section.style.display = visible ? "" : "none";
       });
 
       if (noResultsBox) {
         noResultsBox.style.display = t && visibleCount === 0 ? "block" : "none";
         if (noResultsQuery) noResultsQuery.textContent = term;
       }
+      updateSearchBanner(term, visibleCount);
     }
     if (searchInput) {
       searchInput.addEventListener("input", e => handleSearch(e.target.value));
+      searchInput.addEventListener("search", e => handleSearch(e.target.value));
+      searchInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleSearch(searchInput.value || "");
+          const firstVisible = Array.from(document.querySelectorAll(".product-details")).find(
+            c => c.style.display !== "none"
+          );
+          const target = firstVisible || searchBanner;
+          if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
       window.searchProducts = () => handleSearch(searchInput.value || "");
     }
     window.filterProducts = category => {
@@ -340,7 +388,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!ratingEl) {
           ratingEl = document.createElement("div");
           ratingEl.className = "product-rating";
-          ratingEl.style.cssText = "color:#f59e0b;font-size:0.8rem;margin:4px 0;";
+          ratingEl.style.cssText = "color:#ff9800;font-size:0.8rem;margin:4px 0;";
           const infoEl = card.querySelector(".product-info");
           if (infoEl) {
             const priceEl = infoEl.querySelector(".price");

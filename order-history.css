@@ -219,7 +219,7 @@ body.dark .floating-cart{
     .review-block { padding: 12px 20px 16px; border-top: 1px dashed #e6e6e6; }
     .review-stars { display: flex; gap: 4px; margin-bottom: 8px; }
     .star-btn { font-size: 18px; border: none; background: transparent; cursor: pointer; color: #d6d6d6; }
-    .star-btn.active { color: #ff0000; }
+    .star-btn.active { color: #ff9800; }
     .review-text { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #e6e6e6; box-sizing: border-box; margin-bottom: 8px; }
     .review-save-btn { padding: 8px 14px; border-radius: 8px; border: none; background: #ff0000; color: #fff; font-size: 13px; cursor: pointer; }
 /* ---- Live tracking map (Leaflet) + layout centering ---- */
